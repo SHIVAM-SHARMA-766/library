@@ -3,6 +3,7 @@ package db
 import (
 	"context"
 	"fmt"
+	"slices"
 	"strings"
 	"time"
 
@@ -188,6 +189,35 @@ func nullJSON(b []byte) any {
 		return nil
 	}
 	return string(b)
+}
+
+// CVEProducts is a CVE's raw records and the product keys stored for it.
+type CVEProducts struct {
+	ID                 string
+	RawCvelist, RawNVD []byte
+	Keys               []string // see AffectedKey; sorted
+}
+
+// AffectedKey identifies one affected row's source and product.
+func AffectedKey(source, vendor, product string) string {
+	return source + "\x1f" + vendor + "\x1f" + product
+}
+
+// CVEProductsAfter is CVEIDsAfter with each CVE's CVEProducts. It takes no
+// row locks.
+func (s *Store) CVEProductsAfter(ctx context.Context, after string, limit int) ([]CVEProducts, error) {
+	rows, err := s.pool.Query(ctx, `
+		SELECT c.id, c.raw_cvelist, c.raw_nvd,
+		       ARRAY(SELECT a.source || E'\x1f' || a.vendor || E'\x1f' || a.product FROM cve_affected a WHERE a.cve_id = c.id)
+		FROM cve c WHERE c.id > $1 ORDER BY c.id LIMIT $2`, after, limit)
+	if err != nil {
+		return nil, err
+	}
+	out, err := pgx.CollectRows(rows, pgx.RowToStructByPos[CVEProducts])
+	for i := range out {
+		slices.Sort(out[i].Keys)
+	}
+	return out, err
 }
 
 // CVEIDsAfter returns up to limit CVE IDs greater than after, in order, for

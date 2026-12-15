@@ -172,6 +172,14 @@ func CISASSVC(rec *Record) *SSVC {
 	return nil
 }
 
+// ProductName is a product's canonical keys and published spellings.
+type ProductName struct {
+	Vendor       string `json:"vendor"`
+	Product      string `json:"product"`
+	VendorLabel  string `json:"vendor_label"`
+	ProductLabel string `json:"product_label"`
+}
+
 // AffectedRow is one normalized affected product.
 type AffectedRow struct {
 	Source string
@@ -197,6 +205,8 @@ type Derived struct {
 	// ExploitRef is true when any reference is tagged as an exploit.
 	ExploitRef bool
 	Affected   []AffectedRow
+	// NotAffected lists products the record names as checked and not affected.
+	NotAffected []ProductName
 	// SearchText is the vendor and product names, for the full-text index.
 	SearchText string
 }
@@ -279,6 +289,9 @@ func Derive(rec *Record, nvd *NVD) Derived {
 	var nameList []string
 	addAffected := func(source string, list []Affected) {
 		for _, a := range list {
+			if CanonicalProduct(a.Product) == "" {
+				a.Product = a.PackageName
+			}
 			vendorLabel, productLabel := displayName(a.Vendor), displayName(a.Product)
 			vendor, product := CanonicalVendor(a.Vendor), CanonicalProduct(a.Product)
 			if product == "" {
@@ -286,6 +299,10 @@ func Derive(rec *Record, nvd *NVD) Derived {
 			}
 			if vendor == "" {
 				vendorLabel = ""
+			}
+			if a.NotAffected() {
+				d.NotAffected = append(d.NotAffected, ProductName{Vendor: vendor, Product: product, VendorLabel: vendorLabel, ProductLabel: productLabel})
+				continue
 			}
 			versions := a.Versions
 			if len(versions) == 0 || string(versions) == "null" {
@@ -311,6 +328,19 @@ func Derive(rec *Record, nvd *NVD) Derived {
 		addAffected(ProviderNVD, nvdAffected(nvd))
 	}
 	d.SearchText = strings.Join(nameList, " ")
+
+	// A product can be listed once per package, affected in one and not in
+	// another; it is only "not affected" when no entry says otherwise.
+	seen := map[string]bool{}
+	for _, a := range d.Affected {
+		seen[a.Vendor+"\x00"+a.Product] = true
+	}
+	d.NotAffected = slices.DeleteFunc(d.NotAffected, func(p ProductName) bool {
+		key := p.Vendor + "\x00" + p.Product
+		dup := seen[key]
+		seen[key] = true
+		return dup
+	})
 	return d
 }
 

@@ -192,6 +192,9 @@ export interface Affected {
   versions: CnaVersion[] | CpeMatch[]
 }
 
+// A product the record names as checked and not affected.
+export type NotAffected = Pick<Affected, 'vendor' | 'product' | 'vendor_label' | 'product_label'>
+
 export interface CveDetail {
   id: string
   state: 'PUBLISHED' | 'REJECTED'
@@ -219,6 +222,7 @@ export interface CveDetail {
   timeline: TimelineEvent[]
   references: Reference[]
   affected: Affected[]
+  not_affected: NotAffected[]
   // Nicknames such as "Log4Shell".
   aliases: string[]
   // ENISA EUVD's exploited list.

@@ -4,7 +4,7 @@ import type { LucideIcon } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { api, ApiError } from '../api/client'
-import type { Affected, CveDetail, Metric, Reference } from '../api/types'
+import type { Affected, NotAffected, CveDetail, Metric, Reference } from '../api/types'
 import { EpssChart } from '../components/charts'
 import { NewsCard, RelatedCard, VendorAdvisoriesCard } from '../components/CveIntelCards'
 import { CommitsCard, DebianCard, HistoryCard, useAttack } from '../components/CveContextCards'
@@ -206,7 +206,7 @@ function CveTabs({ c }: { c: CveDetail }) {
       {tab === 'technical' && (
         <div className="space-y-6">
           <CvssCard c={c} />
-          <AffectedCard affected={c.affected} />
+          <AffectedCard affected={c.affected} notAffected={c.not_affected} />
           <AdvisoryCard c={c} />
         </div>
       )}
@@ -305,12 +305,19 @@ function StuckIdentity({ c }: { c: CveDetail }) {
 
 const sevTone: Record<string, Tone> = { CRITICAL: 'red', HIGH: 'orange', MEDIUM: 'amber', LOW: 'sky' }
 
+// One entry per product. Sources repeat each other, and a bare package name
+// ("xz") is left out when another source names its vendor too.
+function distinctProducts(affected: Affected[]): Affected[] {
+  const withVendor = new Set(affected.filter((a) => a.vendor).map((a) => a.product))
+  return [...new Map(affected.filter((a) => a.product && (a.vendor || !withVendor.has(a.product))).map((a) => [`${a.vendor}/${a.product}`, a])).values()]
+}
+
 // Header: the CVE's identity card — status badges, aliases, dates, and links
 // into the vendors, products and weaknesses it belongs to.
 function Header({ c }: { c: CveDetail }) {
   const best = c.cvss.v4 ?? c.cvss.v3 ?? c.cvss.v2
   const tone = c.state === 'REJECTED' ? 'zinc' : sevTone[c.severity] ?? 'zinc'
-  const products = [...new Map(c.affected.filter((a) => a.vendor && a.product).map((a) => [`${a.vendor}/${a.product}`, a])).values()]
+  const products = distinctProducts(c.affected)
   return (
     <section className="relative overflow-hidden rounded-xl border border-zinc-800 bg-gradient-to-br from-zinc-900/80 to-zinc-950 p-5">
       <span className={`absolute inset-y-0 left-0 w-1 ${TONE[tone].bar}`} />
@@ -344,8 +351,14 @@ function Header({ c }: { c: CveDetail }) {
                   <div className="flex flex-wrap gap-1.5">
                     {products.slice(0, 6).map((a) => (
                       <span key={`${a.vendor}/${a.product}`} className="inline-flex items-center overflow-hidden rounded-full text-xs ring-1 ring-zinc-700">
-                        <Link to={vendorPath(a.vendor)} className="bg-zinc-800/80 px-2 py-0.5 text-zinc-400 hover:text-white">{a.vendor_label || a.vendor}</Link>
-                        <Link to={productPath(a.vendor, a.product)} className="bg-amber-500/10 px-2 py-0.5 font-medium text-amber-200 hover:bg-amber-500/20">{a.product_label || a.product}</Link>
+                        {a.vendor ? (
+                          <>
+                            <Link to={vendorPath(a.vendor)} className="bg-zinc-800/80 px-2 py-0.5 text-zinc-400 hover:text-white">{a.vendor_label || a.vendor}</Link>
+                            <Link to={productPath(a.vendor, a.product)} className="bg-amber-500/10 px-2 py-0.5 font-medium text-amber-200 hover:bg-amber-500/20">{a.product_label || a.product}</Link>
+                          </>
+                        ) : (
+                          <span className="bg-amber-500/10 px-2 py-0.5 font-medium text-amber-200">{a.product_label || a.product}</span>
+                        )}
                       </span>
                     ))}
                     {products.length > 6 && <span className="self-center text-xs text-zinc-500">+{products.length - 6} more</span>}
@@ -461,7 +474,7 @@ function KeyFacts({ c }: { c: CveDetail }) {
     [c.kev ? 'In CISA KEV since' : 'CISA KEV', c.kev ? fmtDate(c.kev.date_added) : <span className="text-zinc-500">not listed</span>, AlertTriangle, c.kev ? 'red' : 'zinc'],
     ['Exploit modules', modules || '—', Bomb, 'rose'],
     ['GitHub PoCs', pocs || '—', CodeXml, 'violet'],
-    ['Products', c.affected.length || '—', Package, 'amber'],
+    ['Products', distinctProducts(c.affected).length || '—', Package, 'amber'],
   ]
   return (
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
@@ -612,10 +625,33 @@ function CvssCard({ c }: { c: CveDetail }) {
   )
 }
 
-function AffectedCard({ affected }: { affected: Affected[] }) {
+// Products the record names as checked and not affected: an answer in itself
+// for someone running one of them.
+function NotAffectedList({ items }: { items: NotAffected[] }) {
+  const [showAll, setShowAll] = useState(false)
+  if (items.length === 0) return null
+  const shown = showAll ? items : items.slice(0, 12)
+  return (
+    <div className="mt-4 border-t border-zinc-800 pt-3 text-sm">
+      <div className="mb-1 text-[11px] font-semibold tracking-wider text-emerald-400 uppercase">Not affected ({items.length})</div>
+      <p className="text-zinc-400">
+        {shown.map((p) => p.product_label || p.product).join(' · ')}
+        {items.length > shown.length && <button className={`ml-2 ${link}`} onClick={() => setShowAll(true)}>Show all {items.length}</button>}
+      </p>
+      <p className="mt-1 text-xs text-zinc-500">The CVE record lists these as checked and not affected.</p>
+    </div>
+  )
+}
+
+function AffectedCard({ affected, notAffected }: { affected: Affected[]; notAffected: NotAffected[] }) {
   const [showAll, setShowAll] = useState(false)
   if (affected.length === 0) {
-    return <Card title="Affected products"><p className="text-sm text-zinc-500">No affected products listed.</p></Card>
+    return (
+      <Card title="Affected products">
+        <p className="text-sm text-zinc-500">No affected products listed.</p>
+        <NotAffectedList items={notAffected} />
+      </Card>
+    )
   }
   const shown = showAll ? affected : affected.slice(0, 15)
   return (
@@ -661,6 +697,7 @@ function AffectedCard({ affected }: { affected: Affected[] }) {
       {affected.length > shown.length && (
         <button className={`mt-2 text-sm ${link}`} onClick={() => setShowAll(true)}>Show all {affected.length}</button>
       )}
+      <NotAffectedList items={notAffected} />
     </Card>
   )
 }

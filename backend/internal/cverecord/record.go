@@ -80,10 +80,66 @@ type LangValue struct {
 }
 
 type Affected struct {
-	Vendor   string          `json:"vendor"`
-	Product  string          `json:"product"`
-	CPEs     []string        `json:"cpes"`
-	Versions json.RawMessage `json:"versions"`
+	Vendor  string `json:"vendor"`
+	Product string `json:"product"`
+	// PackageName is what open-source entries carry instead of a product.
+	PackageName string   `json:"packageName"`
+	CPEs        []string `json:"cpes"`
+	// DefaultStatus applies to every version not listed in Versions:
+	// affected, unaffected or unknown (also when absent).
+	DefaultStatus string          `json:"defaultStatus"`
+	Versions      json.RawMessage `json:"versions"`
+}
+
+// NotAffected reports whether the entry says no version of the product is
+// affected. CNAs list such products on purpose (Red Hat names every release
+// it checked).
+//
+// "unaffected" on particular versions is not that: Mozilla, AMD and others
+// list only the fixed versions, of a product that is affected before them.
+// When in doubt the answer is false; telling someone they are safe needs the
+// record to say so.
+func (a Affected) NotAffected() bool {
+	if a.DefaultStatus == "affected" {
+		return false
+	}
+	var versions []struct {
+		Version         string `json:"version"`
+		Status          string `json:"status"`
+		LessThan        string `json:"lessThan"`
+		LessThanOrEqual string `json:"lessThanOrEqual"`
+		Changes         []struct {
+			Status string `json:"status"`
+		} `json:"changes"`
+	}
+	if len(a.Versions) > 0 && json.Unmarshal(a.Versions, &versions) != nil {
+		return false
+	}
+	byDefault := a.DefaultStatus == "unaffected"
+	if len(versions) == 0 {
+		return byDefault
+	}
+	all := false
+	for _, v := range versions {
+		if v.Status != "unaffected" {
+			return false
+		}
+		for _, c := range v.Changes {
+			if c.Status != "unaffected" {
+				return false
+			}
+		}
+		bound := v.LessThan + v.LessThanOrEqual
+		switch strings.ToLower(strings.TrimSpace(v.Version)) {
+		case "*", "all", "all versions":
+			all = all || bound == "" || bound == "*"
+		case "0":
+			all = all || bound == "*" || (bound == "" && byDefault)
+		case "", "-", "n/a", "unspecified", "none":
+			all = all || (bound == "" && byDefault)
+		}
+	}
+	return all
 }
 
 type MetricEntry struct {

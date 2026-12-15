@@ -206,32 +206,33 @@ func intParam(q url.Values, name string, fallback int) (int, error) {
 }
 
 type cveDetailResponse struct {
-	ID              string             `json:"id"`
-	State           string             `json:"state"`
-	Assigner        *string            `json:"assigner"`
-	DateReserved    *time.Time         `json:"date_reserved"`
-	DatePublished   *time.Time         `json:"date_published"`
-	DateUpdated     *time.Time         `json:"date_updated"`
-	Title           *string            `json:"title"`
-	Description     *string            `json:"description"`
-	CWEIDs          []string           `json:"cwe_ids"`
-	CWEs            []cweOut           `json:"cwes"`
-	Severity        string             `json:"severity"`
-	SeveritySource  *string            `json:"severity_source"`
-	CVSS            effectiveCVSS      `json:"cvss"`
-	Metrics         []cverecord.Metric `json:"metrics"`
-	SSVC            *cverecord.SSVC    `json:"ssvc"`
-	NVDStatus       *string            `json:"nvd_status"`
-	NVDLastModified *time.Time         `json:"nvd_last_modified"`
-	HasExploit      bool               `json:"has_exploit"`
-	Assessment      assessment         `json:"assessment"`
-	Advisory        cverecord.Advisory `json:"advisory"`
-	KEV             *db.KEVOut         `json:"kev"`
-	EPSS            *db.EPSSOut        `json:"epss"`
-	Exploits        []db.ExploitOut    `json:"exploits"`
-	Timeline        []timelineEvent    `json:"timeline"`
-	References      json.RawMessage    `json:"references"`
-	Affected        []db.AffectedOut   `json:"affected"`
+	ID              string                  `json:"id"`
+	State           string                  `json:"state"`
+	Assigner        *string                 `json:"assigner"`
+	DateReserved    *time.Time              `json:"date_reserved"`
+	DatePublished   *time.Time              `json:"date_published"`
+	DateUpdated     *time.Time              `json:"date_updated"`
+	Title           *string                 `json:"title"`
+	Description     *string                 `json:"description"`
+	CWEIDs          []string                `json:"cwe_ids"`
+	CWEs            []cweOut                `json:"cwes"`
+	Severity        string                  `json:"severity"`
+	SeveritySource  *string                 `json:"severity_source"`
+	CVSS            effectiveCVSS           `json:"cvss"`
+	Metrics         []cverecord.Metric      `json:"metrics"`
+	SSVC            *cverecord.SSVC         `json:"ssvc"`
+	NVDStatus       *string                 `json:"nvd_status"`
+	NVDLastModified *time.Time              `json:"nvd_last_modified"`
+	HasExploit      bool                    `json:"has_exploit"`
+	Assessment      assessment              `json:"assessment"`
+	Advisory        cverecord.Advisory      `json:"advisory"`
+	KEV             *db.KEVOut              `json:"kev"`
+	EPSS            *db.EPSSOut             `json:"epss"`
+	Exploits        []db.ExploitOut         `json:"exploits"`
+	Timeline        []timelineEvent         `json:"timeline"`
+	References      json.RawMessage         `json:"references"`
+	Affected        []db.AffectedOut        `json:"affected"`
+	NotAffected     []cverecord.ProductName `json:"not_affected"`
 	// Aliases are nicknames such as "Log4Shell" (from Metasploit notes).
 	Aliases []string    `json:"aliases"`
 	EUVD    *db.EUVDOut `json:"euvd"`
@@ -386,6 +387,11 @@ func (s *Service) getCVE(w http.ResponseWriter, r *http.Request) {
 	if d.Affected == nil {
 		d.Affected = []db.AffectedOut{}
 	}
+	notAffected := orEmpty(derived.NotAffected)
+	for i := range notAffected {
+		notAffected[i].VendorLabel = db.PrettyLabel(notAffected[i].VendorLabel)
+		notAffected[i].ProductLabel = db.PrettyLabel(notAffected[i].ProductLabel)
+	}
 	if d.Exploits == nil {
 		d.Exploits = []db.ExploitOut{}
 	}
@@ -399,19 +405,20 @@ func (s *Service) getCVE(w http.ResponseWriter, r *http.Request) {
 		Metrics:   metrics,
 		SSVC:      ssvc,
 		NVDStatus: d.NVDStatus, NVDLastModified: d.NVDLastModified,
-		HasExploit: d.ExploitRef || d.KEV != nil || d.EUVD != nil || d.VulnCheck != nil || len(d.Exploits) > 0,
-		Assessment: assess(d, best, ssvc),
-		Advisory:   cverecord.CNAAdvisory(rec),
-		KEV:        d.KEV,
-		EPSS:       d.EPSS,
-		Exploits:   d.Exploits,
-		Timeline:   timeline(d),
-		References: d.Refs,
-		Affected:   d.Affected,
-		Aliases:    aliases(d.Exploits),
-		EUVD:       d.EUVD,
-		VulnCheck:  d.VulnCheck,
-		Debian:     orEmpty(d.Debian),
+		HasExploit:  d.ExploitRef || d.KEV != nil || d.EUVD != nil || d.VulnCheck != nil || len(d.Exploits) > 0,
+		Assessment:  assess(d, best, ssvc),
+		Advisory:    cverecord.CNAAdvisory(rec),
+		KEV:         d.KEV,
+		EPSS:        d.EPSS,
+		Exploits:    d.Exploits,
+		Timeline:    timeline(d),
+		References:  d.Refs,
+		Affected:    d.Affected,
+		NotAffected: notAffected,
+		Aliases:     aliases(d.Exploits),
+		EUVD:        d.EUVD,
+		VulnCheck:   d.VulnCheck,
+		Debian:      orEmpty(d.Debian),
 	})
 }
 

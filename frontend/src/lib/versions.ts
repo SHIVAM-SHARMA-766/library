@@ -7,6 +7,9 @@ export function describeVersions(a: Affected): string[] {
     a.source === 'nvd'
       ? (a.versions as CpeMatch[]).map(describeCpeMatch)
       : (a.versions as CnaVersion[]).filter((v) => (v.status ?? 'affected') === 'affected').map(describeCnaVersion)
+  // The record calls the product affected and lists only the versions that
+  // are not (Red Hat's style: every build before the fixed one).
+  if (a.source !== 'nvd' && a.versions.length > 0 && (a.versions as CnaVersion[]).every((v) => v.status === 'unaffected')) return ['all but the fixed versions']
   return [...new Set(out.filter(Boolean))]
 }
 
