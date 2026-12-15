@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
-import { BookOpen, Bug, ChevronsLeft, ChevronsRight, Gauge, Globe, Grid3x3, LayoutDashboard, Library, LogIn, LogOut, Menu, Newspaper, Package, Radar, RefreshCw, ScrollText, ShieldAlert, ShieldPlus, Users, X, type LucideIcon } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { BookOpen, Bug, ChevronsLeft, ChevronsRight, Gauge, Globe, Grid3x3, LayoutDashboard, Library, LogIn, LogOut, Menu, Newspaper, Package, Radar, RefreshCw, ScrollText, Settings, ShieldAlert, ShieldPlus, Users, X, type LucideIcon } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, Outlet, useLocation, type Location } from 'react-router'
 import { api } from '../api/client'
 import { relativeTime } from '../lib/format'
@@ -9,7 +9,7 @@ import { useEdition } from '../lib/edition'
 
 const COLLAPSE_KEY = 'pahredar.sidebar.collapsed'
 
-interface NavItem {
+interface NavLink {
   to: string
   label: string
   icon: LucideIcon
@@ -17,74 +17,95 @@ interface NavItem {
   minRole?: Role // hidden below this role
 }
 
-// Sections mirror what Pahredar does; "Known exploited" and "Likely exploited"
-// are saved views of the CVE explorer, so they share its route. A section's
-// minRole hides it below that role (public sections omit it).
-const SECTIONS: { title: string; dot: string; minRole?: Role; items: NavItem[] }[] = [
+// A group is one entry in the sidebar. Its pages are listed under it only
+// while one of them is open; the entry itself opens the first page.
+interface NavGroup {
+  label: string
+  icon: LucideIcon
+  pages: NavLink[]
+}
+
+const under = (...roots: string[]) => (l: Location) => roots.some((r) => l.pathname === r || l.pathname.startsWith(r + '/'))
+
+// Keep this short: a new page joins a group, or is a tab inside its section
+// (Vendors and Known exploited live inside the CVE explorer). minRole hides
+// an entry below that role; public ones omit it.
+const SECTIONS: { title?: string; items: (NavLink | NavGroup)[] }[] = [
   {
-    title: 'Overview',
-    dot: 'bg-sky-400',
     items: [
-      { to: '/', label: 'Command center', icon: Gauge, active: (l) => l.pathname === '/' },
-      { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, active: (l) => l.pathname === '/dashboard', minRole: 'viewer' },
-      { to: '/sync', label: 'Data sync', icon: RefreshCw, active: (l) => l.pathname === '/sync', minRole: 'viewer' },
+      {
+        label: 'Home', icon: Gauge, pages: [
+          { to: '/', label: 'Command center', icon: Gauge, active: (l) => l.pathname === '/' },
+          { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, active: under('/dashboard'), minRole: 'viewer' },
+        ],
+      },
     ],
   },
   {
-    title: 'News & advisories',
-    dot: 'bg-cyan-400',
+    title: 'Intelligence',
     items: [
-      { to: '/news', label: 'Security news', icon: Newspaper, active: (l) => l.pathname.startsWith('/news') },
-      { to: '/advisories', label: 'Advisories', icon: ScrollText, active: (l) => l.pathname.startsWith('/advisories') },
+      {
+        label: 'News', icon: Newspaper, pages: [
+          { to: '/news', label: 'Security news', icon: Newspaper, active: under('/news') },
+          { to: '/advisories', label: 'Advisories', icon: ScrollText, active: under('/advisories') },
+        ],
+      },
+      { to: '/cves', label: 'CVE explorer', icon: Bug, active: under('/cves') },
+      { to: '/threats', label: 'Threat intelligence', icon: ShieldAlert, active: under('/threats') },
     ],
   },
   {
-    title: 'Software',
-    dot: 'bg-violet-400',
-    minRole: 'viewer',
+    title: 'Operations',
     items: [
-      { to: '/sbom', label: 'SBOM scanner', icon: Package, active: (l) => l.pathname.startsWith('/sbom') },
+      {
+        label: 'Scanners', icon: Radar, pages: [
+          { to: '/scan', label: 'Endpoint scanner', icon: Radar, active: under('/scan') },
+          { to: '/ipscan', label: 'IP scanner', icon: Globe, active: under('/ipscan') },
+          { to: '/sbom', label: 'SBOM scanner', icon: Package, active: under('/sbom'), minRole: 'viewer' },
+        ],
+      },
     ],
   },
   {
-    title: 'Vulnerability intelligence',
-    dot: 'bg-amber-400',
+    title: 'Knowledge',
     items: [
-      // Known exploited, Likely exploited, and other saved views are tabs
-      // inside the explorer, not separate entries.
-      // Vendors and products are tabs inside the CVE explorer.
-      { to: '/cves', label: 'CVE explorer', icon: Bug, active: (l) => l.pathname.startsWith('/cves') },
-      { to: '/threats', label: 'Threat intelligence', icon: ShieldAlert, active: (l) => l.pathname.startsWith('/threats') },
+      {
+        label: 'Library', icon: Library, pages: [
+          { to: '/kb', label: 'Overview', icon: Library, active: under('/kb') },
+          // ATT&CK, CWE, CAPEC, D3FEND and CAR share one explorer; its banner switches between them.
+          { to: '/attack', label: 'MITRE', icon: Grid3x3, active: under('/attack', '/cwe', '/capec', '/d3fend', '/car') },
+          { to: '/owasp', label: 'OWASP', icon: BookOpen, active: under('/owasp') },
+        ],
+      },
+      { to: '/compliance', label: 'Standards', icon: ShieldPlus, active: under('/compliance') },
     ],
   },
   {
-    title: 'Knowledge base',
-    dot: 'bg-violet-400',
     items: [
-      { to: '/kb', label: 'Library', icon: Library, active: (l) => l.pathname === '/kb' },
-      // ATT&CK, CWE, CAPEC, D3FEND and CAR share one explorer; its banner switches between them.
-      { to: '/attack', label: 'MITRE', icon: Grid3x3, active: (l) => ['/attack', '/cwe', '/capec', '/d3fend', '/car'].some((p) => l.pathname === p || l.pathname.startsWith(p + '/')) },
-      { to: '/owasp', label: 'OWASP', icon: BookOpen, active: (l) => l.pathname.startsWith('/owasp') || l.pathname.startsWith('/asvs') || l.pathname.startsWith('/masvs') || l.pathname.startsWith('/wstg') },
-      { to: '/compliance', label: 'Standards', icon: ShieldPlus, active: (l) => l.pathname.startsWith('/compliance') || l.pathname.startsWith('/csf') || l.pathname.startsWith('/opencre') },
-    ],
-  },
-  {
-    title: 'Offensive',
-    dot: 'bg-rose-400',
-    items: [
-      { to: '/scan', label: 'Endpoint scanner', icon: Radar, active: (l) => l.pathname === '/scan' },
-      { to: '/ipscan', label: 'IP scanner', icon: Globe, active: (l) => l.pathname === '/ipscan' },
-    ],
-  },
-  {
-    title: 'Administration',
-    dot: 'bg-emerald-400',
-    minRole: 'admin',
-    items: [
-      { to: '/users', label: 'Users', icon: Users, active: (l) => l.pathname.startsWith('/users') },
+      {
+        label: 'Settings', icon: Settings, pages: [
+          { to: '/sync', label: 'Data sync', icon: RefreshCw, active: under('/sync'), minRole: 'viewer' },
+          { to: '/users', label: 'Users', icon: Users, active: under('/users'), minRole: 'admin' },
+        ],
+      },
     ],
   },
 ]
+
+// An entry ready to render: a group the reader may see, opening its first
+// allowed page, or a single page.
+interface NavEntry { link: NavLink; pages: NavLink[] }
+
+function entriesFor(items: (NavLink | NavGroup)[], can: (min: Role) => boolean): NavEntry[] {
+  const allowed = (l: NavLink) => !l.minRole || can(l.minRole)
+  return items.flatMap((item): NavEntry[] => {
+    if (!('pages' in item)) return allowed(item) ? [{ link: item, pages: [] }] : []
+    const pages = item.pages.filter(allowed)
+    if (pages.length === 0) return []
+    const link = { to: pages[0].to, label: item.label, icon: item.icon, active: (l: Location) => pages.some((p) => p.active(l)) }
+    return [{ link, pages: pages.length > 1 ? pages : [] }]
+  })
+}
 
 function readCollapsed(): boolean {
   try {
@@ -173,9 +194,12 @@ function Sidebar({ collapsed, location, onToggle, onClose, drawer }: {
   drawer: boolean
 }) {
   const { can, isAuthenticated } = useAuth()
-  const sections = SECTIONS.filter((s) => !s.minRole || can(s.minRole))
-    .map((s) => ({ ...s, items: s.items.filter((i) => !i.minRole || can(i.minRole)) }))
-    .filter((s) => s.items.length > 0)
+  // On a short screen an open group can push its own pages below the fold.
+  const navRef = useRef<HTMLElement>(null)
+  useEffect(() => {
+    navRef.current?.querySelector('[aria-current="page"]')?.scrollIntoView({ block: 'nearest' })
+  }, [location.pathname, drawer, isAuthenticated])
+  const sections = SECTIONS.map((s) => ({ title: s.title, entries: entriesFor(s.items, can) })).filter((s) => s.entries.length > 0)
   return (
     <>
       <div className={`flex items-center border-b border-zinc-800 px-4 py-4 ${collapsed ? 'justify-center' : 'justify-between'}`}>
@@ -187,23 +211,26 @@ function Sidebar({ collapsed, location, onToggle, onClose, drawer }: {
         )}
       </div>
 
-      <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-4">
-        {sections.map((section) => (
-          <div key={section.title}>
-            {collapsed ? (
-              <div className="mx-auto mb-2 h-px w-6 bg-zinc-800" />
-            ) : (
-              <div className="mb-1.5 flex items-center gap-2 px-3 text-[11px] font-semibold tracking-wider text-zinc-500 uppercase">
-                <span className={`h-1.5 w-1.5 rounded-full ${section.dot}`} />
-                {section.title}
-              </div>
-            )}
+      <nav ref={navRef} className="flex-1 space-y-4 overflow-y-auto px-3 py-3">
+        {sections.map((section, i) => (
+          <div key={section.title ?? i}>
+            {collapsed
+              ? i > 0 && <div className="mx-auto mb-2 h-px w-6 bg-zinc-800" />
+              : section.title && <div className="mb-1.5 px-3 text-[11px] font-semibold tracking-wider text-zinc-500 uppercase">{section.title}</div>}
             <ul className="space-y-0.5">
-              {section.items.map((item) => (
-                <li key={item.label}>
-                  <NavRow item={item} active={item.active(location)} collapsed={collapsed} />
-                </li>
-              ))}
+              {section.entries.map(({ link, pages }) => {
+                const open = link.active(location)
+                return (
+                  <li key={link.label}>
+                    <NavRow item={link} active={open} collapsed={collapsed} group={pages.length > 0} />
+                    {open && pages.length > 0 && (
+                      <ul aria-label={link.label} className={collapsed ? 'mt-0.5 space-y-0.5' : 'mt-0.5 mb-1 ml-[22px] space-y-0.5 border-l border-zinc-800 pl-2.5'}>
+                        {pages.map((p) => <li key={p.to}><SubRow page={p} active={p.active(location)} collapsed={collapsed} /></li>)}
+                      </ul>
+                    )}
+                  </li>
+                )
+              })}
             </ul>
           </div>
         ))}
@@ -225,14 +252,31 @@ function Sidebar({ collapsed, location, onToggle, onClose, drawer }: {
   )
 }
 
-function NavRow({ item, active, collapsed }: { item: NavItem; active: boolean; collapsed: boolean }) {
+// SubRow is one page of the open group.
+function SubRow({ page, active, collapsed }: { page: NavLink; active: boolean; collapsed: boolean }) {
+  const Icon = page.icon
+  return (
+    <Link
+      to={page.to}
+      title={collapsed ? page.label : undefined}
+      aria-current={active ? 'page' : undefined}
+      className={`flex items-center rounded-md py-1.5 text-[13px] transition-colors ${collapsed ? 'justify-center' : 'px-2.5'}
+        ${active ? 'font-medium text-cyan-200' : 'text-zinc-400 hover:bg-zinc-800 hover:text-white'}`}
+    >
+      {collapsed ? <Icon className={`h-3.5 w-3.5 ${active ? 'text-cyan-300' : ''}`} /> : <span className="truncate">{page.label}</span>}
+    </Link>
+  )
+}
+
+function NavRow({ item, active, collapsed, group }: { item: NavLink; active: boolean; collapsed: boolean; group: boolean }) {
   const Icon = item.icon
   const count = 0
   return (
     <Link
       to={item.to}
       title={collapsed ? item.label : undefined}
-      aria-current={active ? 'page' : undefined}
+      aria-current={active && !group ? 'page' : undefined}
+      aria-expanded={group ? active : undefined}
       className={`relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors
         ${collapsed ? 'justify-center' : ''}
         ${active ? 'bg-white/[0.04] text-white ring-1 ring-white/10' : 'text-zinc-300 hover:bg-zinc-800 hover:text-white'}`}
