@@ -158,6 +158,14 @@ func serve(ctx context.Context, cfg config.Config) error {
 	if cfg.SyncEnabled {
 		tasks, runner := syncTasks(cfg, store, false)
 		sched = syncer.NewScheduler(tasks...)
+		// Carry on from the previous process: only sources that are due run now.
+		if last, err := store.LastGoodRuns(ctx); err != nil {
+			slog.Warn("load last sync times; every source will run now", "err", err)
+		} else {
+			for source, at := range last {
+				sched.SetLastRun(source, at)
+			}
+		}
 		// Apply admins' stored schedule overrides (interval, pause).
 		if stored, err := store.SyncSchedules(ctx); err != nil {
 			slog.Warn("load sync schedules", "err", err)
@@ -174,7 +182,7 @@ func serve(ctx context.Context, cfg config.Config) error {
 		}
 		runner.OnChange(func(source string) {
 			if slices.Contains(statsInputs, source) {
-				sched.Trigger(syncer.SourceStats)
+				sched.Queue(syncer.SourceStats)
 			}
 		})
 		go func() {

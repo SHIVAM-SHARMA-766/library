@@ -82,6 +82,27 @@ type SyncState struct {
 	LastSuccessAt *time.Time `json:"last_success_at"`
 }
 
+// LastGoodRuns returns when each source last succeeded, leaving out sources
+// whose newest run failed or was cut off: those are due again at once.
+func (s *Store) LastGoodRuns(ctx context.Context) (map[string]time.Time, error) {
+	rows, err := s.pool.Query(ctx, `
+		SELECT s.source, s.last_success_at FROM sync_state s
+		WHERE s.last_success_at IS NOT NULL AND NOT EXISTS (
+			SELECT 1 FROM sync_run r
+			WHERE r.source = s.source AND r.status <> 'success' AND r.started_at > s.last_success_at)`)
+	if err != nil {
+		return nil, err
+	}
+	out := map[string]time.Time{}
+	var source string
+	var at time.Time
+	_, err = pgx.ForEachRow(rows, []any{&source, &at}, func() error {
+		out[source] = at
+		return nil
+	})
+	return out, err
+}
+
 type SyncRun struct {
 	ID         int64      `json:"id"`
 	Source     string     `json:"source"`
