@@ -86,7 +86,7 @@ function RecentScans() {
         <ul className="divide-y divide-zinc-800/70">
           {items.map((s) => (
             <li key={s.id}>
-              <Link to={`/scan?target=${encodeURIComponent(s.target)}`} className="flex items-center gap-3 px-5 py-2.5 hover:bg-zinc-800/30">
+              <Link to={`/scan?scan=${s.id}`} className="flex items-center gap-3 px-5 py-2.5 hover:bg-zinc-800/30">
                 <span className={`w-7 text-center text-lg font-bold ${gradeTone(s.grade)}`}>{s.grade}</span>
                 <span className="min-w-0 flex-1 truncate font-mono text-[13px] text-zinc-200">{s.host || s.target}</span>
                 <span className="text-xs text-zinc-500 tabular-nums">{s.score}</span>

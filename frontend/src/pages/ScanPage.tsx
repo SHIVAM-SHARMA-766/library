@@ -1,13 +1,15 @@
-import { useMutation, useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { AlertTriangle, CheckCircle2, ChevronDown, ChevronRight, Circle, Download, Fingerprint, Info, Loader2, Search, ShieldCheck } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { api, ApiError } from '../api/client'
 import type { ScanEvidence, ScanFinding, ScanJob, ScanReport, ScanSeverity, ScanTech } from '../api/types'
-import { Card, ErrorBox, Tag } from '../components/ui'
+import { Card, ErrorBox, Spinner, Tag } from '../components/ui'
 import { Gauge } from '../components/Gauge'
 import { productPath, relativeTime } from '../lib/format'
 import { useOrigin } from '../lib/origin'
+import { useAuth } from '../lib/auth'
+import { HostScans, ScanTargets } from '../components/ScanTargets'
 
 const link = 'text-cyan-300 hover:text-cyan-200'
 
@@ -28,23 +30,29 @@ const gradeColor: Record<string, string> = {
   F: 'text-red-300 ring-red-400/30 bg-red-500/10',
 }
 
+const isSignInError = (e: unknown) => e instanceof ApiError && e.status === 401
+
+function idParam(params: URLSearchParams, key: string): number | null {
+  const n = Number(params.get(key))
+  return Number.isInteger(n) && n > 0 ? n : null
+}
+
 export function ScanPage() {
   useOrigin('Endpoint scan')
+  const { can, isLoading } = useAuth()
+  const mayList = can('operator')
   const [params, setParams] = useSearchParams()
   const [input, setInput] = useState(params.get('target') ?? '')
-  const [jobId, setJobId] = useState<number | null>(() => {
-    const j = Number(params.get('job'))
-    return Number.isInteger(j) && j > 0 ? j : null
-  })
+  // The URL says what is open: ?job= a scan started here, ?scan= a stored one.
+  const jobId = idParam(params, 'job')
+  const scanId = jobId == null ? idParam(params, 'scan') : null
+  const qc = useQueryClient()
 
   const start = useMutation({
     mutationFn: (v: { target: string; fresh?: boolean }) => api.scan(v.target, { fresh: v.fresh }),
     onSuccess: (res, v) => {
-      setJobId(res.id)
-      const next = new URLSearchParams(params)
-      next.set('target', v.target)
-      next.set('job', String(res.id))
-      setParams(next, { replace: true })
+      setInput(v.target)
+      setParams({ target: v.target, job: String(res.id) })
     },
   })
   // Poll the job while it runs; the scan keeps going on the server even if
@@ -59,14 +67,24 @@ export function ScanPage() {
     },
   })
 
+  const stored = useQuery({ queryKey: ['scan', scanId], queryFn: () => api.getScan(scanId as number), enabled: scanId != null, staleTime: Infinity })
+  // A finished scan changes the lists.
+  const finished = job.data?.status === 'done'
+  useEffect(() => {
+    if (!finished) return
+    for (const key of ['scan-targets', 'host-scans', 'recent-scans']) void qc.invalidateQueries({ queryKey: [key] })
+  }, [finished, qc])
+
   const jobData = jobId != null ? job.data : undefined
   const status = jobData?.status
   const scanning = start.isPending || status === 'queued' || status === 'running'
-  const report = jobData?.report
+  const report = jobId != null ? jobData?.report : stored.data
   const errMsg = start.isError
     ? start.error instanceof ApiError ? start.error.message : String(start.error)
     : status === 'error' ? jobData?.error ?? 'Scan failed'
+    : isSignInError(job.error) || isSignInError(stored.error) ? 'Sign in to open this scan.'
     : jobId != null && job.isError ? 'This scan job expired. Start a new scan.'
+    : scanId != null && stored.isError ? 'This scan is no longer stored. Start a new scan.'
     : null
 
   const submit = (e: React.FormEvent) => {
@@ -76,14 +94,13 @@ export function ScanPage() {
   }
   const rescan = () => report && start.mutate({ target: report.target, fresh: true })
   const newScan = () => {
-    setJobId(null)
-    const next = new URLSearchParams(params)
-    next.delete('job')
-    setParams(next, { replace: true })
+    start.reset()
+    setParams({})
   }
 
-  // Once a scan is started, the landing is replaced by the result view.
-  if (jobId != null) {
+  // A started or stored scan is shown instead of the start page.
+  if (scanId != null && stored.isPending) return <Spinner />
+  if (jobId != null || scanId != null) {
     return (
       <ScanResult
         host={jobData?.host ?? report?.host ?? input.trim()}
@@ -92,9 +109,46 @@ export function ScanPage() {
         report={report}
         cached={jobData?.cached ?? false}
         errMsg={errMsg}
+        history={mayList && report ? <HostScans host={report.host} currentId={scanId ?? jobData?.stored_id} /> : null}
         onNew={newScan}
         onRescan={rescan}
       />
+    )
+  }
+
+  const form = (
+    <>
+
+        <form onSubmit={submit} className="mx-auto mt-6 flex max-w-xl items-center gap-2 rounded-full border border-zinc-800 bg-zinc-950 py-1.5 pr-1.5 pl-4 focus-within:border-cyan-400/40">
+          <Search className="h-4 w-4 shrink-0 text-zinc-500" />
+          <input value={input} onChange={(e) => setInput(e.target.value)} placeholder="example.com" autoFocus className="min-w-0 flex-1 bg-transparent py-1.5 text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none" />
+          <button type="submit" disabled={!input.trim()} className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-cyan-500 px-4 py-2 text-sm font-medium text-white hover:bg-cyan-400 disabled:opacity-50">Check exposure <span aria-hidden>→</span></button>
+        </form>
+
+        <p className="mx-auto mt-3 flex max-w-xl items-center justify-center gap-1.5 text-xs text-zinc-600">
+          <AlertTriangle className="h-3.5 w-3.5" /> Only scan endpoints you own or are authorised to assess. Scans are logged.
+        </p>
+        {start.isError && <div className="mx-auto mt-4 max-w-xl text-left"><ErrorBox error={start.error} /></div>}
+    </>
+  )
+
+  if (isLoading) return <Spinner />
+
+  // Signed in: the scans come first, not an introduction to the scanner.
+  if (mayList) {
+    return (
+      <div className="space-y-6">
+        <section className="rounded-xl border border-zinc-800 bg-zinc-900/40 px-5 pt-5 pb-5 text-center">
+          <h1 className="text-xl font-semibold text-white">Endpoint scanner</h1>
+          <p className="mt-1 text-sm text-zinc-500">Check a domain from the outside: TLS, DNS, headers, technology and exposed paths.</p>
+          {form}
+        </section>
+        <ScanTargets busy={start.isPending} onScan={(target) => start.mutate({ target, fresh: true })} />
+        <details className="group">
+          <summary className="cursor-pointer text-sm text-zinc-500 hover:text-zinc-300">What the scanner checks, and common questions</summary>
+          <div className="mt-4 space-y-6"><ScanIntro /></div>
+        </details>
+      </div>
     )
   }
 
@@ -115,16 +169,7 @@ GET /.git/HEAD  404     GET /.env  404     /.well-known/security.txt 200
           Enter a domain. We fingerprint its TLS, DNS, HTTP headers and tech stack, match it against Pahredar's CVE data, and probe for exposed paths — in seconds. No signup, no agent.
         </p>
 
-
-        <form onSubmit={submit} className="mx-auto mt-6 flex max-w-xl items-center gap-2 rounded-full border border-zinc-800 bg-zinc-950 py-1.5 pr-1.5 pl-4 focus-within:border-cyan-400/40">
-          <Search className="h-4 w-4 shrink-0 text-zinc-500" />
-          <input value={input} onChange={(e) => setInput(e.target.value)} placeholder="example.com" autoFocus className="min-w-0 flex-1 bg-transparent py-1.5 text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none" />
-          <button type="submit" disabled={!input.trim()} className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-cyan-500 px-4 py-2 text-sm font-medium text-white hover:bg-cyan-400 disabled:opacity-50">Check exposure <span aria-hidden>→</span></button>
-        </form>
-
-        <p className="mx-auto mt-3 flex max-w-xl items-center justify-center gap-1.5 text-xs text-zinc-600">
-          <AlertTriangle className="h-3.5 w-3.5" /> Only scan endpoints you own or are authorised to assess. Scans are logged.
-        </p>
+        {form}
       </div>
 
       <div className="mt-6 grid gap-4 sm:grid-cols-2">
@@ -146,9 +191,9 @@ const gradeAccent: Record<string, string> = {
 }
 const gradeRisk: Record<string, string> = { A: 'Low risk', B: 'Low risk', C: 'Medium risk', D: 'High risk', F: 'High risk' }
 
-  function ScanResult({ host, scanning, job, report, cached, errMsg, onNew, onRescan }: {
+  function ScanResult({ host, scanning, job, report, cached, errMsg, history, onNew, onRescan }: {
   host: string; scanning: boolean;
-  job?: ScanJob; report?: ScanReport; cached: boolean; errMsg: string | null; onNew: () => void; onRescan: () => void
+  job?: ScanJob; report?: ScanReport; cached: boolean; errMsg: string | null; history: ReactNode; onNew: () => void; onRescan: () => void
 }) {
   const grade = report?.grade ?? '?'
   const [copied, setCopied] = useState(false)
@@ -233,6 +278,7 @@ const gradeRisk: Record<string, string> = { A: 'Low risk', B: 'Low risk', C: 'Me
               <ScoreGauge score={report.score} grade={grade} />
               <IssuesSummary findings={report.findings} />
             </Card>
+            {history}
             <Card title="Export">
               <button onClick={() => downloadJSON(report)} className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-950 py-2 text-sm text-zinc-200 hover:bg-zinc-800">
                 <Download className="h-4 w-4" /> Download report (JSON)

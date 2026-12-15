@@ -68,9 +68,74 @@ type ScanSummary struct {
 	CreatedAt time.Time `json:"created_at"`
 }
 
-// RecentScans lists the newest scans.
-func (s *Store) RecentScans(ctx context.Context, limit int) ([]ScanSummary, error) {
-	rows, err := s.pool.Query(ctx, `SELECT id, target, host, grade, score, created_at FROM scan ORDER BY created_at DESC LIMIT $1`, limit)
+// ScanTarget is a scanned host with its latest result, and the one before it
+// to compare with.
+type ScanTarget struct {
+	ScanSummary
+	Scans         int     `json:"scans"`
+	PreviousGrade *string `json:"previous_grade"`
+	PreviousScore *int    `json:"previous_score"`
+	Critical      int     `json:"critical"`
+	High          int     `json:"high"`
+	Medium        int     `json:"medium"`
+}
+
+// maxScanTargets bounds ScanTargets to the most recently scanned hosts.
+const maxScanTargets = 500
+
+// ScanTargets lists scanned hosts, most recently scanned first. Scans by
+// visitors who were not signed in are left out unless visitors is set;
+// visitorOnly is how many hosts have no other kind.
+func (s *Store) ScanTargets(ctx context.Context, visitors bool) (items []ScanTarget, visitorOnly int, err error) {
+	rows, err := s.pool.Query(ctx, `
+		SELECT h.scans, l.ids[1], l.targets[1], h.host, l.grades[1], l.scores[1], l.ats[1], l.grades[2], l.scores[2],
+		       f.critical, f.high, f.medium
+		FROM (SELECT host, count(*)::int AS scans, max(created_at) AS at FROM scan GROUP BY host ORDER BY at DESC LIMIT $2) h
+		CROSS JOIN LATERAL (
+			SELECT array_agg(id) AS ids, array_agg(target) AS targets, array_agg(grade) AS grades, array_agg(score) AS scores, array_agg(created_at) AS ats
+			FROM (
+				SELECT id, target, grade, score, created_at FROM scan
+				WHERE host = h.host AND ($1 OR NOT report @> '{"visitor": true}')
+				ORDER BY created_at DESC LIMIT 2
+			) x
+		) l
+		LEFT JOIN LATERAL (
+			SELECT count(*) FILTER (WHERE e->>'severity' = 'critical')::int AS critical,
+			       count(*) FILTER (WHERE e->>'severity' = 'high')::int AS high,
+			       count(*) FILTER (WHERE e->>'severity' = 'medium')::int AS medium
+			FROM scan s, jsonb_array_elements(CASE jsonb_typeof(s.report->'findings') WHEN 'array' THEN s.report->'findings' ELSE '[]' END) e
+			WHERE s.id = l.ids[1]
+		) f ON true
+		ORDER BY l.ats[1] DESC NULLS LAST`, visitors, maxScanTargets)
+	if err != nil {
+		return nil, 0, err
+	}
+	defer rows.Close()
+	items = []ScanTarget{}
+	for rows.Next() {
+		var t ScanTarget
+		var id *int64
+		var target, grade *string
+		var score *int
+		var at *time.Time
+		if err := rows.Scan(&t.Scans, &id, &target, &t.Host, &grade, &score, &at, &t.PreviousGrade, &t.PreviousScore,
+			&t.Critical, &t.High, &t.Medium); err != nil {
+			return nil, 0, err
+		}
+		if id == nil {
+			visitorOnly++
+			continue
+		}
+		t.ID, t.Target, t.Grade, t.Score, t.CreatedAt = *id, *target, *grade, *score, *at
+		items = append(items, t)
+	}
+	return items, visitorOnly, rows.Err()
+}
+
+// RecentScans lists the newest scans, of one host unless host is empty.
+func (s *Store) RecentScans(ctx context.Context, host string, limit int) ([]ScanSummary, error) {
+	rows, err := s.pool.Query(ctx, `SELECT id, target, host, grade, score, created_at FROM scan
+		WHERE $1 = '' OR host = $1 ORDER BY created_at DESC LIMIT $2`, host, limit)
 	if err != nil {
 		return nil, err
 	}

@@ -113,7 +113,7 @@ const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       staleTime: 60_000,
-      retry: (failures, error) => failures < 2 && !('status' in error && (error.status === 400 || error.status === 404)),
+      retry: (failures, error) => failures < 2 && !('status' in error && (error.status === 400 || error.status === 401 || error.status === 404)),
       refetchOnWindowFocus: false,
     },
   },

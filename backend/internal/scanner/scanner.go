@@ -43,6 +43,7 @@ func (s *Service) Routes(mux *http.ServeMux) {
 	// role). Listing all scans is an operator overview.
 	mux.HandleFunc("POST /api/v1/scan", s.runScan)
 	mux.HandleFunc("GET /api/v1/scans", platform.Guard(platform.RoleOperator, s.listScans))
+	mux.HandleFunc("GET /api/v1/scans/targets", platform.Guard(platform.RoleOperator, s.listTargets))
 	mux.HandleFunc("GET /api/v1/scans/{id}", s.getScan)
 	mux.HandleFunc("GET /api/v1/scan/jobs/{id}", s.scanJobStatus)
 	mux.HandleFunc("GET /api/v1/scan/config", s.scanConfig)

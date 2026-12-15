@@ -54,6 +54,7 @@ import type {
   ScanJob,
   ScanReport,
   ScanSummary,
+  ScanTarget,
   Dashboard,
   ProductDetail,
   ProductSummary,
@@ -134,6 +135,8 @@ export const api = {
   scanConfig: () => request<ScanConfig>('/api/v1/scan/config'),
   ipScan: (ip: string) => request<IPScanReport>(`/api/v1/ipscan?ip=${encodeURIComponent(ip)}`),
   recentScans: () => request<{ items: ScanSummary[] }>('/api/v1/scans'),
+  hostScans: (host: string) => request<{ items: ScanSummary[] }>(`/api/v1/scans?limit=50&host=${encodeURIComponent(host)}`),
+  scanTargets: (visitors: boolean) => request<{ items: ScanTarget[]; visitor_only: number }>(`/api/v1/scans/targets${visitors ? '?visitors=1' : ''}`),
   getScan: (id: number) => request<ScanReport>(`/api/v1/scans/${id}`),
   setBookmark: (url: string, bookmarked: boolean) =>
     request<{ url: string; bookmarked: boolean }>('/api/v1/news/bookmark', {

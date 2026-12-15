@@ -1293,6 +1293,16 @@ export interface ScanSummary {
   created_at: string
 }
 
+// A scanned host with its latest result (GET /api/v1/scans/targets).
+export interface ScanTarget extends ScanSummary {
+  scans: number
+  previous_grade: string | null
+  previous_score: number | null
+  critical: number
+  high: number
+  medium: number
+}
+
 // Security frameworks in the Standards explorer (800-53, 800-171, SSDF, CPG,
 // and plain-language summaries of ISO 27001, PCI DSS, SOC 2, CIS).
 export interface FrameworkMeta {

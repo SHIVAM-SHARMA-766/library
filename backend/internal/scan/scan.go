@@ -95,6 +95,9 @@ type Report struct {
 	Subdomains []string     `json:"subdomains"` // from certificate SANs and CT logs
 	Related    *Related     `json:"related"`
 	Errors     []string     `json:"errors"`
+	// Visitor marks a scan someone ran without signing in, so it stays out
+	// of the operators' own list.
+	Visitor bool `json:"visitor,omitempty"`
 	ExtraReport
 }
 

@@ -24,6 +24,8 @@ const TaskType = "scan.run"
 type TaskPayload struct {
 	Target string `json:"target"`
 	Host   string `json:"host"`
+	// Visitor: asked for without signing in (see scan.Report).
+	Visitor bool `json:"visitor,omitempty"`
 	scan.Options
 	Link
 }
@@ -79,14 +81,15 @@ func (s *Service) runScan(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	payload := TaskPayload{Target: body.Target, Host: host, Options: opts}
+	payload := TaskPayload{Target: body.Target, Host: host, Visitor: isVisitor(r), Options: opts}
 
 	// A recent passive scan is reused without re-running: record it as an
-	// already-done task so the client polls it the same way.
+	// already-done task so the client polls it the same way. Visitors and
+	// signed-in users do not get each other's.
 	if !body.Fresh && reusable(opts) {
 		if id, raw, ok, lerr := s.Store.LatestScanFor(r.Context(), host, time.Now().Add(-scanReuse)); lerr == nil && ok {
 			var rep scan.Report
-			if json.Unmarshal(raw, &rep) == nil {
+			if json.Unmarshal(raw, &rep) == nil && rep.Visitor == payload.Visitor {
 				result := scanTaskResult{Host: host, Report: &rep, StoredID: id, Cached: true}
 				if jobID, eerr := s.Jobs.EnqueueDone(r.Context(), TaskType, payload, result); eerr == nil {
 					platform.WriteJSON(w, http.StatusOK, map[string]any{"id": jobID})
@@ -131,6 +134,7 @@ func (s *Service) handleScanTask(ctx context.Context, payload json.RawMessage, p
 	if err != nil {
 		return nil, err
 	}
+	rep.Visitor = p.Visitor
 	saveCtx, saveCancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer saveCancel()
 	id, _ := s.Store.SaveScan(saveCtx, rep)
@@ -151,7 +155,7 @@ func (s *Service) scanJobStatus(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	t, err := s.Jobs.Get(r.Context(), id)
-	if err != nil {
+	if err != nil || t.Type != TaskType {
 		platform.WriteError(w, http.StatusNotFound, "scan job not found (it may have expired); start a new scan")
 		return
 	}
@@ -159,6 +163,9 @@ func (s *Service) scanJobStatus(w http.ResponseWriter, r *http.Request) {
 	var p TaskPayload
 	if json.Unmarshal(t.Payload, &p) == nil {
 		view.Target, view.Host, view.Options = p.Target, p.Host, p.Options
+	}
+	if !mayRead(w, r, p.Visitor) {
+		return
 	}
 	if len(t.Result) > 0 {
 		var res scanTaskResult
@@ -175,13 +182,24 @@ func (s *Service) scanJobStatus(w http.ResponseWriter, r *http.Request) {
 	platform.WriteJSON(w, http.StatusOK, view)
 }
 
+// listScans returns the newest scans, of one host with ?host=.
 func (s *Service) listScans(w http.ResponseWriter, r *http.Request) {
-	out, err := s.Store.RecentScans(r.Context(), platform.BoundedInt(r, "limit", 25, 1, 100))
+	out, err := s.Store.RecentScans(r.Context(), r.URL.Query().Get("host"), platform.BoundedInt(r, "limit", 25, 1, 100))
 	if err != nil {
 		platform.InternalError(w, r, err)
 		return
 	}
 	platform.WriteJSON(w, http.StatusOK, map[string]any{"items": out})
+}
+
+// listTargets returns every scanned host once, with its latest result.
+func (s *Service) listTargets(w http.ResponseWriter, r *http.Request) {
+	items, visitorOnly, err := s.Store.ScanTargets(r.Context(), r.URL.Query().Get("visitors") == "1")
+	if err != nil {
+		platform.InternalError(w, r, err)
+		return
+	}
+	platform.WriteJSON(w, http.StatusOK, map[string]any{"items": items, "visitor_only": visitorOnly})
 }
 
 func (s *Service) getScan(w http.ResponseWriter, r *http.Request) {
@@ -195,8 +213,25 @@ func (s *Service) getScan(w http.ResponseWriter, r *http.Request) {
 		platform.WriteError(w, http.StatusNotFound, "scan not found")
 		return
 	}
+	var mark struct {
+		Visitor bool `json:"visitor"`
+	}
+	_ = json.Unmarshal(payload, &mark)
+	if !mayRead(w, r, mark.Visitor) {
+		return
+	}
 	w.Header().Set("Content-Type", "application/json")
 	_, _ = w.Write(payload)
+}
+
+// mayRead lets visitors open only scans that visitors ran. IDs count up, so
+// without this anyone could read what the signed-in users scanned.
+func mayRead(w http.ResponseWriter, r *http.Request, byVisitor bool) bool {
+	if byVisitor || !isVisitor(r) {
+		return true
+	}
+	platform.WriteError(w, http.StatusUnauthorized, "sign in to open this scan")
+	return false
 }
 
 // ipScan aggregates one IP address's reputation and network info from several
