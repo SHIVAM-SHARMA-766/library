@@ -1,0 +1,72 @@
+name: pahredar-free
+
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: pahredar
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run ./install.sh, or set it in .env}
+      POSTGRES_DB: pahredar
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pahredar -d pahredar"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  backend:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgres://pahredar:${POSTGRES_PASSWORD}@postgres:5432/pahredar?sslmode=disable
+      DATA_DIR: /var/lib/pahredar
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      AUTH_COOKIE_SECURE: ${AUTH_COOKIE_SECURE:-false}
+      AUTH_SESSION_TTL: ${AUTH_SESSION_TTL:-168h}
+      API_KEY: ${API_KEY:-}
+      HUB_SYNC_INTERVAL: ${HUB_SYNC_INTERVAL:-1h}
+      SYNC_ENABLED: ${SYNC_ENABLED:-true}
+      SCAN_ALLOW_PRIVATE: ${SCAN_ALLOW_PRIVATE:-false}
+      NVD_API_KEY: ${NVD_API_KEY:-}
+      GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+      OTX_API_KEY: ${OTX_API_KEY:-}
+      ABUSECH_AUTH_KEY: ${ABUSECH_AUTH_KEY:-}
+      BLUESKY_HANDLE: ${BLUESKY_HANDLE:-}
+      BLUESKY_APP_PASSWORD: ${BLUESKY_APP_PASSWORD:-}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    volumes:
+      # Downloads from the hub; about 700 MB during the first sync.
+      - workdir:/var/lib/pahredar
+    # Lets the scanner reach this machine as host.docker.internal
+    # (only with SCAN_ALLOW_PRIVATE=true).
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "/pahredar", "healthcheck"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${PORT:-3001}:80"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  workdir:

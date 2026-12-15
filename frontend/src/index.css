@@ -1,0 +1,65 @@
+@import "tailwindcss";
+
+/* Pahredar is dark-only (graphite surfaces, cyan accent). Components still carry
+   light/dark class pairs; the dark variant is always on via the class on
+   <html>, so the light classes are inert. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* no-scrollbar: a row that scrolls sideways (tab strips on phones) without
+   showing a scrollbar. */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* The neutral scale is redefined as near-neutral graphite grays, so every
+   zinc-* class in the app takes the theme. 950 = page, 900 = cards/sidebar,
+   800 = borders. */
+@theme {
+  --color-zinc-50: #f6f7f8;
+  --color-zinc-100: #eceef0;
+  --color-zinc-200: #d4d6da;
+  --color-zinc-300: #b3b7be;
+  --color-zinc-400: #8e939c;
+  --color-zinc-500: #6b707a;
+  --color-zinc-600: #4b4f57;
+  --color-zinc-700: #32353b;
+  --color-zinc-800: #24262b;
+  --color-zinc-900: #151619;
+  --color-zinc-950: #0e0f11;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+:root {
+  color-scheme: dark;
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* Chart tokens. Severity uses emphasis: the two levels that drive action
+     (critical, high) carry hue, the rest are graded grays, so the eye goes to
+     what matters. Critical/high pass the dataviz validator against #151619
+     (dark, categorical checks); the grays pass its --ordinal checks. Re-run
+     the validator if these change. */
+  --surface: #151619;
+  --grid: #24262b;
+  --axis-text: #8e939c;
+  --track: #24262b;
+  --chart-accent: #1aa6bb;
+  --sev-critical: #d13d43;
+  --sev-high: #b98d2e;
+  --sev-medium: #7c818b;
+  --sev-low: #4b4f57;
+  --sev-other: #2f3237;
+}
+
+body {
+  background: var(--color-zinc-950);
+}
+
+/* !important because some browsers' "underline links" accessibility setting
+   otherwise wins over the reset. */
+a,
+a:hover {
+  text-decoration: none !important;
+}
