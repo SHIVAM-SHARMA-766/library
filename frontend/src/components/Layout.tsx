@@ -59,8 +59,8 @@ const SECTIONS: { title?: string; items: (NavLink | NavGroup)[] }[] = [
     items: [
       {
         label: 'Scanners', icon: Radar, pages: [
-          { to: '/scan', label: 'Endpoint scanner', icon: Radar, active: under('/scan') },
-          { to: '/ipscan', label: 'IP scanner', icon: Globe, active: under('/ipscan') },
+          { to: '/scan', label: 'Endpoint scanner', icon: Radar, active: under('/scan'), minRole: 'viewer' },
+          { to: '/ipscan', label: 'IP scanner', icon: Globe, active: under('/ipscan'), minRole: 'viewer' },
           { to: '/sbom', label: 'SBOM scanner', icon: Package, active: under('/sbom'), minRole: 'viewer' },
         ],
       },

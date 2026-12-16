@@ -53,9 +53,9 @@ export function D3fendListPage() {
         <FilterSelect label="Sort" value={sort} onChange={(v) => set('sort', v)} options={SORTS} />
       </Toolbar>
 
-      <div className="grid gap-3 lg:grid-cols-[1fr_2fr]">
+      <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
         <StatCard icon={ShieldCheck} tone="emerald" value={index.data ? rows.length.toLocaleString() : '—'} label={filtering ? `Matching of ${total} countermeasures` : 'Total countermeasures'} />
-        <AboutCard title="About D3FEND countermeasures" href="https://d3fend.mitre.org/about/">Each countermeasure is a defensive technique with a precise definition, grouped into categories under one of seven tactics.</AboutCard>
+        <AboutCard beside title="About D3FEND countermeasures" href="https://d3fend.mitre.org/about/">Each countermeasure is a defensive technique with a precise definition, grouped into categories under one of seven tactics.</AboutCard>
       </div>
 
       <section className="overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900/40">

@@ -54,9 +54,9 @@ export function CapecListPage() {
         <FilterSelect label="Sort" value={sort} onChange={(v) => set('sort', v)} options={SORTS} />
       </Toolbar>
 
-      <div className="grid gap-3 lg:grid-cols-[1fr_2fr]">
+      <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
         <StatCard icon={Swords} tone="amber" value={index.data ? rows.length.toLocaleString() : '—'} label={filtering ? `Matching of ${items.length.toLocaleString()} patterns` : 'Total attack patterns'} />
-        <AboutCard title="About CAPEC attack patterns" href="https://capec.mitre.org/about/glossary.html">An attack pattern describes the common approach adversaries take to exploit a weakness — the method, not a specific incident.</AboutCard>
+        <AboutCard beside title="About CAPEC attack patterns" href="https://capec.mitre.org/about/glossary.html">An attack pattern describes the common approach adversaries take to exploit a weakness — the method, not a specific incident.</AboutCard>
       </div>
 
       <section className="overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900/40">

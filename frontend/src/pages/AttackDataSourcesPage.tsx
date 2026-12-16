@@ -39,7 +39,7 @@ export function AttackDataSourcesPage() {
         <FilterSelect label="Platform" value={platform} onChange={(v) => { setPlatform(v); p.setPage(1) }} options={platforms.map((x) => ({ value: x, label: x }))} />
       </Toolbar>
 
-      <div className="grid gap-3 lg:grid-cols-[1fr_1fr_2fr]">
+      <div className="grid gap-3 sm:grid-cols-2">
         <StatCard icon={ENTITY.datasource.icon} tone="cyan" value={list.data ? items.length : '—'} label="Total data sources" />
         <StatCard icon={Monitor} tone="sky" value={platforms.length || '—'} label="Platforms covered" />
         <AboutCard title="About Data Sources" href="https://attack.mitre.org/datasources/">Each data source groups related data components — the specific events (process creation, file modification…) a sensor records.</AboutCard>

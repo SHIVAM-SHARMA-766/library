@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { lazy, StrictMode, Suspense, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createBrowserRouter, RouterProvider, Navigate, useLocation, useParams } from 'react-router'
-import { LoginModal } from './components/LoginModal'
+import { LoginModal, RequireLogin } from './components/LoginModal'
 import { Layout } from './components/Layout'
 import { AuthProvider } from './lib/auth'
 import { ErrorBox, Spinner } from './components/ui'
@@ -70,6 +70,8 @@ const AttackTechniquesPage = lazy(() => import('./pages/AttackTechniquesPage').t
 
 
 const page = (el: ReactNode) => <Suspense fallback={<Spinner />}>{el}</Suspense>
+// A page for signed-in users.
+const priv = (el: ReactNode) => <RequireLogin>{page(el)}</RequireLogin>
 
 // The ATT&CK explorer serves three matrices from one set of pages; each page
 // reads its domain from the route prefix.
@@ -180,13 +182,13 @@ const router = createBrowserRouter([
       { path: 'd3fend/techniques', element: page(<D3fendListPage />) },
       { path: 'd3fend/:id', element: page(<D3fendDetailPage />) },
       ...attackRoutes,
-      { path: 'scan', element: page(<ScanPage />) },
-      { path: 'ipscan', element: page(<IPScanPage />) },
-      { path: 'sbom', element: page(<SbomPage />) },
-      { path: 'sbom/:id', element: page(<SbomDetailPage />) },
+      { path: 'scan', element: priv(<ScanPage />) },
+      { path: 'ipscan', element: priv(<IPScanPage />) },
+      { path: 'sbom', element: priv(<SbomPage />) },
+      { path: 'sbom/:id', element: priv(<SbomDetailPage />) },
       { path: 'sync', element: page(<SyncPage />) },
       { path: 'licences', element: page(<LicencesPage />) },
-      { path: 'users', element: page(<UsersPage />) },
+      { path: 'users', element: priv(<UsersPage />) },
       { path: '*', element: <ErrorBox error="Page not found." /> },
     ],
   },

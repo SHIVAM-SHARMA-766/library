@@ -63,10 +63,10 @@ export function ThreatTypePage({ type }: { type: IocType }) {
     <ThreatShell type={type} title={t.plural} subtitle={t.blurb} crumbs={[{ label: t.plural }]}>
       {facets.isError ? <ErrorPanel error={facets.error} /> : (
         <>
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-[1fr_1fr_1fr_1fr_1.6fr]">
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             <StatCard icon={t.icon} tone={t.tone} value={f ? fmtNumber(f.total) : '—'} label={t.plural} />
             <StatCard icon={Sparkles} tone="orange" value={f ? fmtNumber(f.new_7d) : '—'} label={f ? `New this week · ${fmtNumber(f.new_24h)} today` : 'New this week'} />
-            <StatCard icon={Crosshair} tone="emerald" value={f ? fmtNumber(f.high_confidence) : '—'} label="High confidence (≥ 75%)" />
+            <StatCard icon={Crosshair} tone="emerald" value={f ? fmtNumber(f.high_confidence) : '—'} label="High confidence (≥ 75%)" />
             <StatCard icon={Skull} tone="violet" value={f?.malware.find((m) => !m.name.startsWith('Unknown'))?.name ?? '—'} label="Most reported family" />
             <AboutCard title="What to do with these" icon={ScanSearch}>{HINT[type]}</AboutCard>
           </div>

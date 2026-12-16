@@ -32,10 +32,10 @@ export function ThreatsPage() {
     <ThreatShell>
       {facets.isError ? <ErrorPanel error={facets.error} /> : (
         <>
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-[1fr_1fr_1fr_1fr_1.6fr]">
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             <StatCard icon={ShieldAlert} tone="rose" value={f ? fmtNumber(f.total) : '—'} label="Indicators" />
             <StatCard icon={Sparkles} tone="orange" value={f ? fmtNumber(f.new_7d) : '—'} label={f ? `New this week · ${fmtNumber(f.new_24h)} today` : 'New this week'} />
-            <StatCard icon={Crosshair} tone="emerald" value={f ? fmtNumber(f.high_confidence) : '—'} label="High confidence (≥ 75%)" />
+            <StatCard icon={Crosshair} tone="emerald" value={f ? fmtNumber(f.high_confidence) : '—'} label="High confidence (≥ 75%)" />
             <StatCard icon={Rss} tone="sky" value={f ? fmtNumber(f.sources.length) : '—'} label="Live feeds" />
             <AboutCard title="Weigh before you block" icon={ScanSearch}>One report doesn’t make a value malicious. Check confidence and recency{f?.last_synced ? ` — synced ${relativeTime(f.last_synced)}` : ''}.</AboutCard>
           </div>

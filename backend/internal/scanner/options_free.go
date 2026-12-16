@@ -24,6 +24,3 @@ func reusable(scan.Options) bool { return true }
 func scanTimeout(scan.Options) time.Duration { return 45 * time.Second }
 
 func (s *Service) extraConfig(map[string]any) {}
-
-// isVisitor is always false: a local install has no visitors.
-func isVisitor(*http.Request) bool { return false }

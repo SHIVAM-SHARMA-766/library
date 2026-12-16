@@ -38,7 +38,7 @@ export function MasvsPage() {
     <OwaspShell title="OWASP MASVS — Mobile Application Security Verification Standard" subtitle="The mobile counterpart to ASVS: security controls for Android and iOS apps, in eight areas." url="https://mas.owasp.org/MASVS/" crumbs={[{ label: 'MASVS' }]}>
       <Toolbar query={query} onQuery={(v) => set('q', v)} placeholder="Search controls (storage, certificate pinning, MASVS-AUTH-1)…" onClear={() => setParams({}, { replace: true })} canClear={!!(query || group)} />
 
-      <div className="grid gap-3 lg:grid-cols-[1fr_1fr_2fr]">
+      <div className="grid gap-3 sm:grid-cols-2">
         <StatCard icon={Smartphone} tone="violet" value={q.data ? items.length : '—'} label="Controls" />
         <StatCard icon={Layers} tone="sky" value={groups.length || '—'} label="Control areas" />
         <AboutCard title="About MASVS" href="https://mas.owasp.org/">MASVS defines what a secure mobile app must do; the companion MASTG explains how to test each control.</AboutCard>

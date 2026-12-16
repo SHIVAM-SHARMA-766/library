@@ -26,7 +26,7 @@ export function OwaspTop10Page() {
         })}
       </div>
 
-      <div className="grid gap-3 lg:grid-cols-[1fr_1fr_1fr_2fr]">
+      <div className="grid gap-3 sm:grid-cols-3">
         <StatCard icon={ListOrdered} tone="rose" value={list.risks.length} label="Risks" />
         <StatCard icon={Bug} tone="sky" value={cwes.size} label="Mapped CWE weaknesses" />
         <StatCard icon={Calendar} tone="violet" value={list.year || '—'} label="Edition" />

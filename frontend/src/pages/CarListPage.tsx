@@ -41,9 +41,9 @@ export function CarListPage() {
         <FilterSelect label="Data" value={object} onChange={(v) => { set('object', v); p.setPage(1) }} options={objects.map((o) => ({ value: o, label: o }))} />
       </Toolbar>
 
-      <div className="grid gap-3 lg:grid-cols-[1fr_2fr]">
+      <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
         <StatCard icon={Activity} tone="amber" value={car.data ? rows.length : '—'} label={filtering ? `Matching of ${items.length} analytics` : 'Total analytics'} />
-        <AboutCard title="About CAR analytics" href="https://car.mitre.org/">An analytic is detection logic — pseudocode over the CAR data model — with the ATT&CK techniques it detects and how completely.</AboutCard>
+        <AboutCard beside title="About CAR analytics" href="https://car.mitre.org/">An analytic is detection logic — pseudocode over the CAR data model — with the ATT&CK techniques it detects and how completely.</AboutCard>
       </div>
 
       <section className="overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900/40">

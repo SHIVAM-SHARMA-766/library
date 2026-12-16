@@ -30,8 +30,6 @@ const gradeColor: Record<string, string> = {
   F: 'text-red-300 ring-red-400/30 bg-red-500/10',
 }
 
-const isSignInError = (e: unknown) => e instanceof ApiError && e.status === 401
-
 function idParam(params: URLSearchParams, key: string): number | null {
   const n = Number(params.get(key))
   return Number.isInteger(n) && n > 0 ? n : null
@@ -39,7 +37,7 @@ function idParam(params: URLSearchParams, key: string): number | null {
 
 export function ScanPage() {
   useOrigin('Endpoint scan')
-  const { can, isLoading } = useAuth()
+  const { can } = useAuth()
   const mayList = can('operator')
   const [params, setParams] = useSearchParams()
   const [input, setInput] = useState(params.get('target') ?? '')
@@ -82,7 +80,6 @@ export function ScanPage() {
   const errMsg = start.isError
     ? start.error instanceof ApiError ? start.error.message : String(start.error)
     : status === 'error' ? jobData?.error ?? 'Scan failed'
-    : isSignInError(job.error) || isSignInError(stored.error) ? 'Sign in to open this scan.'
     : jobId != null && job.isError ? 'This scan job expired. Start a new scan.'
     : scanId != null && stored.isError ? 'This scan is no longer stored. Start a new scan.'
     : null
@@ -132,8 +129,6 @@ export function ScanPage() {
     </>
   )
 
-  if (isLoading) return <Spinner />
-
   // Signed in: the scans come first, not an introduction to the scanner.
   if (mayList) {
     return (
@@ -176,7 +171,6 @@ GET /.git/HEAD  404     GET /.env  404     /.well-known/security.txt 200
         <Feature icon={Fingerprint} tone="violet" title="Fingerprint & CVE match" text="Reads TLS, headers, cookies and the tech stack, then matches each product against Pahredar's CVE data, flagging KEV-listed ones." />
         <Feature icon={ShieldCheck} tone="cyan" title="Posture & exposure" text="Grades security headers, certificate health and SPF/DMARC, and probes a safe list of commonly exposed paths (.git, .env, actuator…)." />
       </div>
-
 
       <div className="mt-8 space-y-6">
         <ScanIntro />
@@ -408,7 +402,6 @@ function ScanIntro() {
 }
 
 
-
 const featureTone: Record<string, string> = {
   violet: 'bg-violet-500/15 text-violet-300',
   cyan: 'bg-cyan-500/15 text-cyan-300',
@@ -424,7 +417,6 @@ function Feature({ icon: Icon, tone, title, text }: { icon: typeof Search; tone:
     </div>
   )
 }
-
 
 function FindingRow({ f }: { f: ScanFinding }) {
   const Icon = f.severity === 'good' ? ShieldCheck : AlertTriangle

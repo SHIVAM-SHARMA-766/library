@@ -18,10 +18,10 @@ func New(p *platform.Platform) *Service { return &Service{Platform: p} }
 func (s *Service) Name() string { return "threatintel" }
 
 func (s *Service) Routes(mux *http.ServeMux) {
-	mux.HandleFunc("GET /api/v1/threats", platform.Guard(platform.RoleViewer, s.list))
-	mux.HandleFunc("GET /api/v1/threats/stats", platform.Guard(platform.RoleViewer, s.stats))
-	mux.HandleFunc("GET /api/v1/threats/facets", platform.Guard(platform.RoleViewer, s.facets))
-	mux.HandleFunc("GET /api/v1/threats/{id}", platform.Guard(platform.RoleViewer, s.get))
+	mux.HandleFunc("GET /api/v1/threats", s.list)
+	mux.HandleFunc("GET /api/v1/threats/stats", s.stats)
+	mux.HandleFunc("GET /api/v1/threats/facets", s.facets)
+	mux.HandleFunc("GET /api/v1/threats/{id}", s.get)
 }
 
 // list returns IOCs filtered by type/source/query, with pagination + total.

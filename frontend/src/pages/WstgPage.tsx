@@ -46,7 +46,7 @@ export function WstgPage() {
         <button type="button" onClick={() => setOpen(new Set())} className="text-sm text-sky-400 hover:text-sky-300">Collapse</button>
       </Toolbar>
 
-      <div className="grid gap-3 lg:grid-cols-[1fr_1fr_1fr_2fr]">
+      <div className="grid gap-3 sm:grid-cols-3">
         <StatCard icon={FlaskConical} tone="amber" value={q.data ? rows.length : '—'} label={filtering ? `Matching of ${items.length} tests` : 'Tests'} />
         <StatCard icon={FolderTree} tone="sky" value={categories.length || '—'} label="Categories" />
         <StatCard icon={Target} tone="rose" value={objectives || '—'} label="Test objectives" />

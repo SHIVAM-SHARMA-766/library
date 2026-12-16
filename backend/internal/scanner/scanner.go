@@ -39,14 +39,14 @@ func New(p *platform.Platform, cfg Config) *Service {
 func (s *Service) Name() string { return "scanner" }
 
 func (s *Service) Routes(mux *http.ServeMux) {
-	// Scanning and viewing a result are public (runScan may gate options by
-	// role). Listing all scans is an operator overview.
-	mux.HandleFunc("POST /api/v1/scan", s.runScan)
+	// Every scanner needs an account (runScan may gate options by role).
+	// Listing all scans is an operator overview.
+	mux.HandleFunc("POST /api/v1/scan", platform.Guard(platform.RoleViewer, s.runScan))
 	mux.HandleFunc("GET /api/v1/scans", platform.Guard(platform.RoleOperator, s.listScans))
 	mux.HandleFunc("GET /api/v1/scans/targets", platform.Guard(platform.RoleOperator, s.listTargets))
-	mux.HandleFunc("GET /api/v1/scans/{id}", s.getScan)
-	mux.HandleFunc("GET /api/v1/scan/jobs/{id}", s.scanJobStatus)
-	mux.HandleFunc("GET /api/v1/scan/config", s.scanConfig)
+	mux.HandleFunc("GET /api/v1/scans/{id}", platform.Guard(platform.RoleViewer, s.getScan))
+	mux.HandleFunc("GET /api/v1/scan/jobs/{id}", platform.Guard(platform.RoleViewer, s.scanJobStatus))
+	mux.HandleFunc("GET /api/v1/scan/config", platform.Guard(platform.RoleViewer, s.scanConfig))
 	// IP scanner: aggregate one IP's reputation/info from public databases.
-	mux.HandleFunc("GET /api/v1/ipscan", s.ipScan)
+	mux.HandleFunc("GET /api/v1/ipscan", platform.Guard(platform.RoleViewer, s.ipScan))
 }

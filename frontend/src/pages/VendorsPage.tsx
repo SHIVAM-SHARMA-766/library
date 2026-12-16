@@ -34,7 +34,7 @@ export function VendorsPage({ tab }: { tab: 'vendors' | 'products' }) {
     >
       <Toolbar query={q} onQuery={setQ} placeholder={tab === 'vendors' ? 'Search vendors, e.g. fortinet, microsoft…' : 'Search products, e.g. log4j, exchange server…'} onClear={() => setQ('')} canClear={!!q} />
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-[1fr_1fr_1fr_2fr]">
+      <div className="grid gap-3 sm:grid-cols-3">
         <StatCard icon={tab === 'vendors' ? Building2 : Package} tone="amber" value={list.data ? fmtNumber(items.length) : '—'} label={q ? `Matching ${noun}` : `Top ${noun} shown`} />
         <StatCard icon={ShieldAlert} tone="orange" value={list.data ? fmtNumber(sum('cves')) : '—'} label="CVEs across these" />
         <StatCard icon={AlertTriangle} tone="red" value={list.data ? fmtNumber(sum('kev')) : '—'} label="Known exploited (KEV)" />

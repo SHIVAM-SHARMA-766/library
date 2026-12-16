@@ -44,7 +44,7 @@ export function AsvsPage() {
         <FilterSelect label="Level" value={level} onChange={(v) => { set('level', v); p.setPage(1) }} options={ASVS_LEVELS.map((l) => ({ value: String(l.level), label: l.label }))} />
       </Toolbar>
 
-      <div className="grid gap-3 lg:grid-cols-[1fr_1fr_2fr]">
+      <div className="grid gap-3 sm:grid-cols-2">
         <StatCard icon={ClipboardCheck} tone="sky" value={q.data ? rows.length : '—'} label={filtering ? `Matching of ${items.length} requirements` : 'Requirements'} />
         <StatCard icon={BookOpen} tone="violet" value={chapters.length || '—'} label="Chapters" />
         <AboutCard title="Verification levels" href="https://owasp.org/www-project-application-security-verification-standard/">L1 is the baseline for every app, L2 suits apps handling sensitive data, L3 critical ones. Each level includes the ones below it.</AboutCard>

@@ -245,7 +245,7 @@ export function FrameworkPage() {
         {(is53 || fw === 'cisa-cpg') && <FilterSelect label="ATT&CK" value={mapped} onChange={(v) => { set('mapped', v); p.setPage(1) }} options={[{ value: '1', label: 'Mapped only' }]} />}
       </Toolbar>
 
-      <div className="grid gap-3 lg:grid-cols-[1fr_1fr_2fr]">
+      <div className="grid gap-3 sm:grid-cols-2">
         <StatCard icon={style.icon} tone={style.tone} value={q.data ? rows.length.toLocaleString() : '—'} label={filtering ? `Matching of ${items.filter((c) => c.kind !== 'family').length.toLocaleString()}` : kind && kind !== 'all' ? `${KIND_LABEL[kind] ?? kind}s` : 'Entries'} />
         <StatCard icon={FolderTree} tone="sky" value={families.length || '—'} label="Families" />
         {meta && <AboutCard title={`${meta.publisher} · ${meta.version}`} href={meta.url}>{meta.kind === 'official' ? 'Reproduced from the official machine-readable release.' : 'Control numbers and short names with original summaries — not the official text.'}</AboutCard>}
@@ -258,7 +258,7 @@ export function FrameworkPage() {
               const on = f.id === family
               return (
                 <button key={f.id} type="button" onClick={() => { set('family', on ? '' : f.id); p.setPage(1) }} aria-pressed={on}
-                  className={`flex items-center gap-3 rounded-lg border px-3 py-2 text-left transition-colors ${on ? 'border-sky-500/50 bg-sky-500/10' : 'border-zinc-800 bg-zinc-950/40 hover:border-zinc-700 hover:bg-zinc-900'}`}>
+                  className={`flex min-w-0 items-center gap-3 rounded-lg border px-3 py-2 text-left transition-colors ${on ? 'border-sky-500/50 bg-sky-500/10' : 'border-zinc-800 bg-zinc-950/40 hover:border-zinc-700 hover:bg-zinc-900'}`}>
                   <span className="w-14 shrink-0 truncate font-mono text-xs font-semibold text-sky-400" title={f.id}>{f.id}</span>
                   <span className="min-w-0 flex-1 truncate text-sm text-zinc-200" title={f.title}>{f.title}</span>
                   <span className="shrink-0 text-xs text-zinc-500 tabular-nums">{counts.get(f.id) ?? 0}</span>

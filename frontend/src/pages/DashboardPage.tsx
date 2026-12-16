@@ -10,7 +10,6 @@ import { EntityChips, SourceMark, malwarePath, topicMeta } from '../components/N
 import { ExploitTag, KevTag, RansomwareTag, SeverityBadge } from '../components/ui'
 import { TONE } from '../lib/attack'
 import type { Tone } from '../lib/attack'
-import { useAuth } from '../lib/auth'
 import { fmtDate, fmtEpss, fmtNumber, relativeTime } from '../lib/format'
 import { useOrigin } from '../lib/origin'
 import { explorerLink } from '../lib/query'
@@ -160,12 +159,10 @@ function Delta({ now, prev, label }: { now: number; prev: number; label: string 
 }
 
 // Landscape: who and what is in the news this week (from the article
-// mapping), plus the threat-intel feed when signed in.
+// mapping), plus the threat-intel feed.
 function Landscape() {
-  const { isAuthenticated } = useAuth()
   const f = useQuery({ queryKey: ['news-facets', 'newsroom', 7], queryFn: () => api.newsFacets('newsroom', 7), staleTime: 5 * 60_000 })
-  const ti = useQuery({ queryKey: ['threat-facets', ''], queryFn: () => api.threatFacets(''), staleTime: 5 * 60_000, enabled: isAuthenticated })
-  // Threat-intel numbers need sign-in; public visitors get the link only.
+  const ti = useQuery({ queryKey: ['threat-facets', ''], queryFn: () => api.threatFacets(''), staleTime: 5 * 60_000 })
   const data = f.data
   return (
     <Panel icon={Radar} tone="rose" title="Threat landscape · this week" action={<More to="/news">News</More>}>
@@ -179,11 +176,6 @@ function Landscape() {
           </div>
           <LandRow icon={Users} tone="violet" label="Threat actors" items={data.actors.slice(0, 4).map((a) => ({ k: a.id!, name: a.name, n: a.count, to: `/attack/groups/${a.id}` }))} />
           <LandRow icon={Bomb} tone="rose" label="Malware" items={data.malware.slice(0, 4).map((m) => ({ k: m.name, name: m.name, n: m.count, to: malwarePath(m) }))} />
-          {!isAuthenticated && (
-            <Link to="/threats" className="flex items-center gap-3 rounded-lg bg-zinc-950/50 px-3 py-2.5 text-sm text-zinc-400 ring-1 ring-zinc-800 hover:text-zinc-200 hover:ring-zinc-700">
-              <Skull className="h-4 w-4 shrink-0 text-rose-400" />Indicators of compromise · threat intelligence<ArrowRight className="ml-auto h-3.5 w-3.5 text-zinc-500" />
-            </Link>
-          )}
           {ti.data && (
             <Link to="/threats" className="flex items-center gap-3 rounded-lg bg-zinc-950/50 px-3 py-2.5 ring-1 ring-zinc-800 hover:ring-zinc-700">
               <Skull className="h-4 w-4 shrink-0 text-rose-400" />

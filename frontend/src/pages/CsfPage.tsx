@@ -47,7 +47,7 @@ export function CsfPage() {
         <FilterSelect label="Category" value={category} onChange={(v) => { set('category', v); p.setPage(1) }} options={shownCats.map((c) => ({ value: c.id, label: `${c.id} · ${c.title}` }))} />
       </Toolbar>
 
-      <div className="grid gap-3 lg:grid-cols-[1fr_1fr_2fr]">
+      <div className="grid gap-3 sm:grid-cols-2">
         <StatCard icon={BadgeCheck} tone="violet" value={q.data ? rows.length : '—'} label={filtering ? `Matching of ${subs.length} outcomes` : 'Outcomes (subcategories)'} />
         <StatCard icon={FolderTree} tone="sky" value={cats.length || '—'} label="Categories" />
         <AboutCard title="Using CSF 2.0" href="https://www.nist.gov/cyberframework">Assess posture at the outcome level: for each subcategory, decide your current and target state, then prioritise the gaps.</AboutCard>

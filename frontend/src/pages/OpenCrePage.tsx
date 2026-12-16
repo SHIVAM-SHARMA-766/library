@@ -46,7 +46,7 @@ export function OpenCrePage() {
         <FilterSelect label="Standard" value={standard} onChange={(v) => { set('standard', v); p.setPage(1) }} options={standards.map(([n, c]) => ({ value: n, label: `${n} (${c})` }))} />
       </Toolbar>
 
-      <div className="grid gap-3 lg:grid-cols-[1fr_1fr_1fr_2fr]">
+      <div className="grid gap-3 sm:grid-cols-3">
         <StatCard icon={Network} tone="sky" value={q.data ? rows.length : '—'} label={filtering ? `Matching of ${items.length} topics` : 'Topics'} />
         <StatCard icon={Library} tone="emerald" value={standards.length || '—'} label="Standards linked" />
         <StatCard icon={Link2} tone="violet" value={mappings ? mappings.toLocaleString() : '—'} label="Mappings" />

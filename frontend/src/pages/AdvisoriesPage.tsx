@@ -90,7 +90,7 @@ function Bulletins({ view }: { view: View }) {
 
   return (
     <>
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-[1fr_1fr_1fr_1fr_2fr]">
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard icon={ScrollText} tone="teal" value={f ? fmtNumber(f.total) : '—'} label={`Advisories · ${days ? `${days} days` : 'all stored'}`} />
         <StatCard icon={Bug} tone="amber" value={f ? fmtNumber(f.with_cves) : '—'} label="Name a CVE" />
         <StatCard icon={AlertTriangle} tone="red" value={f ? fmtNumber(f.with_kev) : '—'} label="Cover an exploited CVE" />

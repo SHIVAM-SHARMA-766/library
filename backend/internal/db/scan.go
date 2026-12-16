@@ -84,18 +84,19 @@ type ScanTarget struct {
 const maxScanTargets = 500
 
 // ScanTargets lists scanned hosts, most recently scanned first. Scans by
-// visitors who were not signed in are left out unless visitors is set;
-// visitorOnly is how many hosts have no other kind.
-func (s *Store) ScanTargets(ctx context.Context, visitors bool) (items []ScanTarget, visitorOnly int, err error) {
+// visitors who were not signed in (possible until December 2026, marked in
+// the report) are left out unless visitors is set; visitorOnly is how many
+// hosts have no other kind. A non-nil only limits it to those scan ids.
+func (s *Store) ScanTargets(ctx context.Context, visitors bool, only []int64) (items []ScanTarget, visitorOnly int, err error) {
 	rows, err := s.pool.Query(ctx, `
 		SELECT h.scans, l.ids[1], l.targets[1], h.host, l.grades[1], l.scores[1], l.ats[1], l.grades[2], l.scores[2],
 		       f.critical, f.high, f.medium
-		FROM (SELECT host, count(*)::int AS scans, max(created_at) AS at FROM scan GROUP BY host ORDER BY at DESC LIMIT $2) h
+		FROM (SELECT host, count(*)::int AS scans, max(created_at) AS at FROM scan WHERE $3::bigint[] IS NULL OR id = ANY($3) GROUP BY host ORDER BY at DESC LIMIT $2) h
 		CROSS JOIN LATERAL (
 			SELECT array_agg(id) AS ids, array_agg(target) AS targets, array_agg(grade) AS grades, array_agg(score) AS scores, array_agg(created_at) AS ats
 			FROM (
 				SELECT id, target, grade, score, created_at FROM scan
-				WHERE host = h.host AND ($1 OR NOT report @> '{"visitor": true}')
+				WHERE host = h.host AND ($1 OR NOT report @> '{"visitor": true}') AND ($3::bigint[] IS NULL OR id = ANY($3))
 				ORDER BY created_at DESC LIMIT 2
 			) x
 		) l
@@ -106,7 +107,7 @@ func (s *Store) ScanTargets(ctx context.Context, visitors bool) (items []ScanTar
 			FROM scan s, jsonb_array_elements(CASE jsonb_typeof(s.report->'findings') WHEN 'array' THEN s.report->'findings' ELSE '[]' END) e
 			WHERE s.id = l.ids[1]
 		) f ON true
-		ORDER BY l.ats[1] DESC NULLS LAST`, visitors, maxScanTargets)
+		ORDER BY l.ats[1] DESC NULLS LAST`, visitors, maxScanTargets, only)
 	if err != nil {
 		return nil, 0, err
 	}
@@ -133,9 +134,10 @@ func (s *Store) ScanTargets(ctx context.Context, visitors bool) (items []ScanTar
 }
 
 // RecentScans lists the newest scans, of one host unless host is empty.
-func (s *Store) RecentScans(ctx context.Context, host string, limit int) ([]ScanSummary, error) {
+// A non-nil only limits it to those scan ids.
+func (s *Store) RecentScans(ctx context.Context, host string, only []int64, limit int) ([]ScanSummary, error) {
 	rows, err := s.pool.Query(ctx, `SELECT id, target, host, grade, score, created_at FROM scan
-		WHERE $1 = '' OR host = $1 ORDER BY created_at DESC LIMIT $2`, host, limit)
+		WHERE ($1 = '' OR host = $1) AND ($3::bigint[] IS NULL OR id = ANY($3)) ORDER BY created_at DESC LIMIT $2`, host, limit, only)
 	if err != nil {
 		return nil, err
 	}

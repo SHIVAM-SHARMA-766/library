@@ -52,9 +52,9 @@ export function CweListPage() {
         <FilterSelect label="Sort" value={sort} onChange={(v) => set('sort', v)} options={SORTS} />
       </Toolbar>
 
-      <div className="grid gap-3 lg:grid-cols-[1fr_2fr]">
+      <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
         <StatCard icon={Bug} tone="rose" value={index.data ? rows.length.toLocaleString() : '—'} label={filtering ? `Matching of ${items.length.toLocaleString()} weaknesses` : 'Total weaknesses'} />
-        <AboutCard title="About CWE weaknesses" href="https://cwe.mitre.org/documents/glossary/">A weakness is a condition in software, firmware or hardware that, under certain circumstances, could contribute to a vulnerability.</AboutCard>
+        <AboutCard beside title="About CWE weaknesses" href="https://cwe.mitre.org/documents/glossary/">A weakness is a condition in software, firmware or hardware that, under certain circumstances, could contribute to a vulnerability.</AboutCard>
       </div>
 
       <section className="overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900/40">

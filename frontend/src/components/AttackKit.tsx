@@ -416,22 +416,24 @@ export function StatCard({ icon, tone, value, label, to }: { icon: LucideIcon; t
       <IconTile icon={icon} tone={tone} />
       <div className="min-w-0">
         <div className="text-2xl font-bold tracking-tight text-white">{value}</div>
-        <div className="truncate text-sm text-zinc-400">{label}</div>
+        <div className="text-sm leading-snug text-zinc-400">{label}</div>
       </div>
     </div>
   )
   return to ? <Link to={to} className="block">{body}</Link> : body
 }
 
-export function AboutCard({ title, children, href, icon: Icon = Info }: { title: string; children: ReactNode; href?: string; icon?: LucideIcon }) {
+// AboutCard is the short note that goes with a row of StatCards. It takes a
+// slim line of its own under the cards, so its text never squeezes or
+// stretches them. Next to a single StatCard there is room for it: `beside`.
+export function AboutCard({ title, children, href, icon: Icon = Info, beside }: { title: string; children: ReactNode; href?: string; icon?: LucideIcon; beside?: boolean }) {
   return (
-    <div className="flex h-full items-center gap-4 rounded-xl border border-l-4 border-zinc-800 border-l-sky-500 bg-sky-500/[0.04] px-5 py-4">
-      <Icon className="h-8 w-8 shrink-0 text-sky-400" />
-      <div className="min-w-0 flex-1">
-        <div className="text-sm font-semibold text-zinc-100">{title}</div>
-        <p className="mt-0.5 text-sm text-zinc-400">{children}</p>
+    <div className={`flex min-w-0 flex-col gap-x-4 gap-y-2 rounded-xl border border-l-4 border-zinc-800 border-l-sky-500 bg-sky-500/[0.04] px-4 py-3 sm:flex-row sm:items-center ${beside ? '' : 'col-span-full'}`}>
+      <div className="flex min-w-0 flex-1 gap-3">
+        <Icon className="mt-0.5 h-4 w-4 shrink-0 text-sky-400" />
+        <p className="min-w-0 text-sm text-zinc-400"><span className="font-semibold text-zinc-100">{title}.</span> {children}</p>
       </div>
-      {href && <ActionLink href={href}>Learn more</ActionLink>}
+      {href && <div className="shrink-0 pl-7 sm:pl-0"><ActionLink href={href}>Learn more</ActionLink></div>}
     </div>
   )
 }
@@ -584,9 +586,9 @@ export function FilterSelect({ label, value, onChange, options }: {
   label: string; value: string; onChange: (v: string) => void; options: { value: string; label: string }[]
 }) {
   return (
-    <label className={`relative inline-flex items-center rounded-lg border bg-zinc-900/70 text-sm transition-colors ${value ? 'border-sky-500/50 text-sky-200' : 'border-zinc-800 text-zinc-300'}`}>
-      <span className="pointer-events-none pl-3 text-zinc-500">{label}:</span>
-      <select value={value} onChange={(e) => onChange(e.target.value)} className="cursor-pointer appearance-none bg-transparent py-2 pr-8 pl-1.5 focus:outline-none">
+    <label className={`relative inline-flex max-w-full items-center rounded-lg border bg-zinc-900/70 text-sm transition-colors ${value ? 'border-sky-500/50 text-sky-200' : 'border-zinc-800 text-zinc-300'}`}>
+      <span className="pointer-events-none shrink-0 pl-3 text-zinc-500">{label}:</span>
+      <select value={value} onChange={(e) => onChange(e.target.value)} className="min-w-0 cursor-pointer appearance-none truncate bg-transparent py-2 pr-8 pl-1.5 focus:outline-none">
         <option value="" className="bg-zinc-900">All</option>
         {options.map((o) => <option key={o.value} value={o.value} className="bg-zinc-900">{o.label}</option>)}
       </select>

@@ -102,10 +102,10 @@ function ListBody({ kind }: { kind: Kind }) {
         <FilterSelect label="Sort" value={sort} onChange={(v) => setSort(v as Sort)} options={sortOptions} />
       </Toolbar>
 
-      <div className={`grid gap-3 ${extraStat ? 'lg:grid-cols-[1fr_1fr_2fr]' : 'lg:grid-cols-[1fr_2fr]'}`}>
+      <div className={`grid gap-3 ${extraStat ? 'sm:grid-cols-2' : 'lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]'}`}>
         <StatCard icon={icon} tone={tone} value={list.data ? items.length.toLocaleString() : '—'} label={`Total ${meta.noun}`} />
         {extraStat}
-        <AboutCard title={`About MITRE ATT&CK ${meta.title}`} href={meta.url}>{meta.about}</AboutCard>
+        <AboutCard beside={!extraStat} title={`About MITRE ATT&CK ${meta.title}`} href={meta.url}>{meta.about}</AboutCard>
       </div>
 
       <section className="overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900/40">
