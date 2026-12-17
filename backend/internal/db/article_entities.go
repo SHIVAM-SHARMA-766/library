@@ -224,7 +224,6 @@ type ArticleDetail struct {
 	Related    []ArticleRef     `json:"related"`
 	FeedName   string           `json:"feed_name"`
 	FeedKind   string           `json:"feed_kind"`
-	ArticleExtra
 }
 
 func (s *Store) GetArticle(ctx context.Context, id int64) (*ArticleDetail, error) {
@@ -265,9 +264,6 @@ func (s *Store) GetArticle(ctx context.Context, id int64) (*ArticleDetail, error
 			return nil, err
 		}
 		if d.Products, err = pgx.CollectRows(rows, pgx.RowToStructByPos[ArticleProduct]); err != nil {
-			return nil, err
-		}
-		if err := s.articleExtra(ctx, d, cveIDs); err != nil {
 			return nil, err
 		}
 	}

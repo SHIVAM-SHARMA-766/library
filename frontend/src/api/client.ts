@@ -15,8 +15,6 @@ import type {
   KBHit,
   ControlRef,
   ControlEntry,
-  SbomSummary,
-  SbomDetail,
   D3fendTechnique,
   D3fendDetail,
   CveDetail,
@@ -49,12 +47,6 @@ import type {
   ArticleFacets,
   ArticleDetail,
   NewsQuery,
-  IPScanReport,
-  ScanConfig,
-  ScanJob,
-  ScanReport,
-  ScanSummary,
-  ScanTarget,
   Dashboard,
   ProductDetail,
   ProductSummary,
@@ -125,19 +117,6 @@ export const api = {
   },
   newsFacets: (kind: string, days = 7) => request<ArticleFacets>(`/api/v1/news/facets?kind=${kind}&days=${days}`),
   article: (id: string) => request<ArticleDetail>(`/api/v1/articles/${enc(id)}`),
-  scan: (target: string, opts: { fresh?: boolean } = {}) =>
-    request<{ id: number }>('/api/v1/scan', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ target, ...opts }),
-    }),
-  scanJob: (id: number) => request<ScanJob>(`/api/v1/scan/jobs/${id}`),
-  scanConfig: () => request<ScanConfig>('/api/v1/scan/config'),
-  ipScan: (ip: string) => request<IPScanReport>(`/api/v1/ipscan?ip=${encodeURIComponent(ip)}`),
-  recentScans: () => request<{ items: ScanSummary[] }>('/api/v1/scans'),
-  hostScans: (host: string) => request<{ items: ScanSummary[] }>(`/api/v1/scans?limit=50&host=${encodeURIComponent(host)}`),
-  scanTargets: (visitors: boolean) => request<{ items: ScanTarget[]; visitor_only: number }>(`/api/v1/scans/targets${visitors ? '?visitors=1' : ''}`),
-  getScan: (id: number) => request<ScanReport>(`/api/v1/scans/${id}`),
   setBookmark: (url: string, bookmarked: boolean) =>
     request<{ url: string; bookmarked: boolean }>('/api/v1/news/bookmark', {
       method: 'PUT',
@@ -163,7 +142,7 @@ export const api = {
     request<{ status: string; source: string }>(`/api/v1/sync/${enc(source)}`, { method: 'POST' }),
 
   // Which edition the server is and what it serves.
-  edition: () => request<{ edition: string; features: string[] }>('/api/v1/edition'),
+  edition: () => request<{ edition: string; features: string[]; version?: string }>('/api/v1/edition'),
   // The data sources' licences, and (free edition) the hub it syncs from.
   licences: () => request<Licences>('/api/v1/licences'),
 
@@ -204,10 +183,6 @@ export const api = {
   cweStandards: (id: string) => request<{ items: OpenCreTopic[] }>(`/api/v1/cwes/${encodeURIComponent(id)}/standards`),
   capec: (q?: string, limit = 300) => request<{ items: CapecItem[] }>(`/api/v1/capec?limit=${limit}${q ? `&q=${encodeURIComponent(q)}` : ''}`),
   capecDetail: (id: string) => request<CapecPattern>(`/api/v1/capec/${encodeURIComponent(id)}`),
-  sboms: () => request<{ items: SbomSummary[] }>('/api/v1/sbom'),
-  sbom: (id: number) => request<SbomDetail>(`/api/v1/sbom/${id}`),
-  uploadSbom: (cyclonedx: string, name: string) => request<SbomDetail>(`/api/v1/sbom?name=${enc(name)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: cyclonedx }),
-  deleteSbom: (id: number) => request<{ deleted: number }>(`/api/v1/sbom/${id}`, { method: 'DELETE' }),
   asvs: () => request<{ items: ASVSRequirement[] }>('/api/v1/asvs'),
   opencre: () => request<{ items: OpenCreTopic[] }>('/api/v1/opencre'),
   masvs: () => request<{ items: MASVSControl[] }>('/api/v1/masvs'),

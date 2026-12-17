@@ -4,7 +4,7 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/platform"
+	"github.com/SHIVAM-SHARMA-766/library/backend/internal/platform"
 )
 
 // opencreList returns the OpenCRE topics with their standard links, for the

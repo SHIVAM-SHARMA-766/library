@@ -315,7 +315,7 @@ function ReleaseChips({ distro, needs }: { distro: string; needs: Map<string, st
 
 function DistroSection({ id, packages, hidden }: { id: string; packages: DistroPackage[]; hidden: number }) {
   const [all, setAll] = useState(false)
-  const file = `pahredar-${id}-debian.sh`
+  const file = `${id}-debian.sh`
   const shown = all ? packages : packages.slice(0, 5)
   return (
     <Section
@@ -340,7 +340,7 @@ function DistroSection({ id, packages, hidden }: { id: string; packages: DistroP
 }
 
 function RhelSection({ id, fixedIn }: { id: string; fixedIn: { product: string; package?: string; advisory?: string }[] }) {
-  const file = `pahredar-${id}-rhel.sh`
+  const file = `${id}-rhel.sh`
   const shown = fixedIn.filter((f) => f.package).slice(0, 5)
   return (
     <Section title="RHEL / Alma / Rocky servers" hint="dnf knows which advisory fixes the CVE and whether it is installed, so the script asks it directly (dnf 4: RHEL 8 to 10).">
@@ -373,7 +373,7 @@ function WindowsSection({ id, builds, kbs }: { id: string; builds: { build: stri
           </tbody>
         </table>
       </div>
-      <ScriptBlock file={`pahredar-${id}-windows.ps1`} text={windowsScript(id, builds)} />
+      <ScriptBlock file={`${id}-windows.ps1`} text={windowsScript(id, builds)} />
       {kbs.length > 0 && (
         <details className="mt-3">
           <summary className="cursor-pointer text-xs text-amber-300/80 hover:text-amber-200">KB articles ({kbs.length})</summary>
@@ -656,11 +656,11 @@ export function DetectionCard({ c }: { c: CveDetail }) {
           yara.length > 0 ? (
             <>
               <Section title="Scan files" hint="All YARA rules for this CVE in one file. signature-base rules may use external variables, so define them (empty values are fine). Scan web roots, upload folders, and temp directories.">
-                <ScriptBlock file={`pahredar-${c.id}.yar`} text={yaraFile(yara)} />
+                <ScriptBlock file={`${c.id}.yar`} text={yaraFile(yara)} />
                 <div className="mt-3">
                   <Commands items={[
-                    { label: 'Scan a directory tree', cmd: `yara -r -s -d filename= -d filepath= -d extension= -d filetype= -d owner= pahredar-${c.id}.yar /var/www` },
-                    { label: 'Scan a running process (Linux, by PID)', cmd: `sudo yara -s -d filename= -d filepath= -d extension= -d filetype= -d owner= pahredar-${c.id}.yar PID` },
+                    { label: 'Scan a directory tree', cmd: `yara -r -s -d filename= -d filepath= -d extension= -d filetype= -d owner= ${c.id}.yar /var/www` },
+                    { label: 'Scan a running process (Linux, by PID)', cmd: `sudo yara -s -d filename= -d filepath= -d extension= -d filetype= -d owner= ${c.id}.yar PID` },
                   ]} />
                 </div>
               </Section>

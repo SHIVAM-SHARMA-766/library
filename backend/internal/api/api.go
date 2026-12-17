@@ -1,5 +1,5 @@
 // Package api assembles the HTTP handler from the product-service modules
-// (intelligence, news, scanner, SBOM, threat intel, and the edition's own)
+// (intelligence, news, threat intel)
 // plus the auth service, over the shared platform core, and wraps it in
 // principal resolution. Adding a service means adding its module to New; the
 // others are untouched. Per-route authorization is each module's own concern
@@ -12,39 +12,32 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/auth"
-	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/bundle"
-	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/edition"
-	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/intel"
-	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/news"
-	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/platform"
-	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/sbom"
-	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/scanner"
-	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/sources/reports"
-	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/syncer"
-	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/threatintel"
+	"github.com/SHIVAM-SHARMA-766/library/backend/internal/auth"
+	"github.com/SHIVAM-SHARMA-766/library/backend/internal/bundle"
+	"github.com/SHIVAM-SHARMA-766/library/backend/internal/edition"
+	"github.com/SHIVAM-SHARMA-766/library/backend/internal/intel"
+	"github.com/SHIVAM-SHARMA-766/library/backend/internal/news"
+	"github.com/SHIVAM-SHARMA-766/library/backend/internal/platform"
+	"github.com/SHIVAM-SHARMA-766/library/backend/internal/sources/reports"
+	"github.com/SHIVAM-SHARMA-766/library/backend/internal/syncer"
+	"github.com/SHIVAM-SHARMA-766/library/backend/internal/threatintel"
 )
 
 // New builds the HTTP handler: each service module registers its own routes,
 // and the whole mux is wrapped in principal resolution (session cookie / API
 // key / anonymous) so every route sees a principal.
-func New(p *platform.Platform, sched *syncer.Scheduler, rc *reports.Client, scanCfg scanner.Config, authOpts auth.Options) http.Handler {
-	in := intel.New(p, sched, rc)
+func New(p *platform.Platform, sched *syncer.Scheduler, rc *reports.Client, authOpts auth.Options) http.Handler {
 	modules := []platform.Module{
-		in,
+		intel.New(p, sched, rc),
 		news.New(p),
-		scanner.New(p, scanCfg),
-		sbom.New(p),
 		threatintel.New(p),
 		auth.New(p, authOpts),
 	}
-	// The edition's own modules (modules_*.go).
-	modules = append(modules, editionModules(p, in)...)
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", healthz(p))
 	mux.HandleFunc("GET /api/v1/edition", editionInfo)
 	mux.HandleFunc("GET /api/v1/licences", licences(p))
-	for _, m := range modules {
+	for _, m := range append(modules, editionModules(p)...) {
 		m.Routes(mux)
 	}
 	return auth.Resolve(p.Store, authOpts)(mux)
@@ -55,6 +48,7 @@ func editionInfo(w http.ResponseWriter, _ *http.Request) {
 	platform.WriteJSON(w, http.StatusOK, map[string]any{
 		"edition":  edition.Name(),
 		"features": edition.Features(),
+		"version":  edition.Version(),
 	})
 }
 

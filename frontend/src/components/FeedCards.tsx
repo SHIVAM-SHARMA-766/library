@@ -143,7 +143,7 @@ export function NotYetPublished({ id }: { id: string }) {
       <div>
         <h1 className="font-mono text-2xl font-bold text-white">{id}</h1>
         <p className="mt-1 text-sm text-zinc-400">
-          This ID is not in the CVE List yet{q.data?.items.length ? ', but security sources already mention it.' : '.'} Its record usually appears once the CNA publishes it; Pahredar syncs the CVE List hourly.
+          This ID is not in the CVE List yet{q.data?.items.length ? ', but security sources already mention it.' : '.'} Its record usually appears once the CNA publishes it; the CVE List is synced hourly.
         </p>
       </div>
       <Card title="Mentioned in">

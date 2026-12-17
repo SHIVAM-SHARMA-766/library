@@ -170,12 +170,12 @@ export function KbHubShell({ title, subtitle, crumbs, children }: ShellProps) {
       title={title}
       subtitle={subtitle}
       nav={[
-        { to: '/kb', label: 'Library', icon: Library, active: pathname === '/kb' },
+        { to: '/kb', label: 'Knowledge base', icon: Library, active: pathname === '/kb' },
         { to: '/attack', label: 'MITRE', icon: Grid3x3, active: false },
         { to: '/owasp', label: 'OWASP', icon: BookOpen, active: false },
         { to: '/compliance', label: 'Standards', icon: Scale, active: false },
       ]}
-      root={{ label: 'Library', to: '/kb' }}
+      root={{ label: 'Knowledge base', to: '/kb' }}
       crumbs={crumbs}
     >
       {children}

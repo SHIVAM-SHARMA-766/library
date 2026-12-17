@@ -40,9 +40,7 @@ type Principal struct {
 	UserID int64 // 0 for anonymous and the API-key principal
 	Name   string
 	Role   Role
-	// Scope is what data the principal may reach beyond its role; each
-	// edition defines it (scope_*.go).
-	Scope
+	Local  bool // admin because the browser is on the same machine; no account
 }
 
 // Anonymous is the principal for an unauthenticated caller.

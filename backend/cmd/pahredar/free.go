@@ -5,11 +5,9 @@ package main
 import (
 	"context"
 
-	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/config"
-	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/db"
-	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/jobs"
-	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/scanner"
-	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/syncer"
+	"github.com/SHIVAM-SHARMA-766/library/backend/internal/config"
+	"github.com/SHIVAM-SHARMA-766/library/backend/internal/db"
+	"github.com/SHIVAM-SHARMA-766/library/backend/internal/syncer"
 )
 
 const editionUsage = ""
@@ -19,9 +17,5 @@ func editionCommand(string) (func(context.Context, config.Config, []string) erro
 }
 
 func editionTasks(config.Config, *db.Store, *syncer.Runner) []syncer.Task { return nil }
-
-func startEditionLoops(context.Context, config.Config, *db.Store, *jobs.Queue) {}
-
-func scannerExtra(config.Config) scanner.ExtraConfig { return scanner.ExtraConfig{} }
 
 func editionLocalCommand([]string) (bool, error) { return false, nil }

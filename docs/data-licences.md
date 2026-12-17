@@ -1,6 +1,6 @@
 # Data licences
 
-Pahredar's data comes from the projects below and stays under their terms. The
+Library's data comes from the projects below and stays under their terms. The
 AGPL-3.0 licence of this repository covers the code, not the data. The app shows
 the full notices on its **Sources** page, linked at the bottom of every page.
 
@@ -34,7 +34,7 @@ the full notices on its **Sources** page, linked at the bottom of every page.
 | OWASP ASVS, MASVS, WSTG | CC BY-SA 4.0 | Attribution; share alike |
 | OpenCRE | CC0 1.0 | Nothing |
 | NIST CSF, SP 800-53, 800-171, SSDF; CISA CPG | Public domain | Nothing |
-| Framework summaries (ISO 27001, PCI DSS, SOC 2, CIS) | Pahredar's own wording | No standard text is copied |
+| Framework summaries (ISO 27001, PCI DSS, SOC 2, CIS) | Our own wording | No standard text is copied |
 | abuse.ch Feodo Tracker | CC0 | Nothing |
 | News and advisory feeds | Publishers' copyright | Only title, link, date and tags are sent |
 

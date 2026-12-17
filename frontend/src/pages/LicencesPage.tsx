@@ -15,7 +15,7 @@ export function LicencesPage() {
       <header>
         <h1 className="text-xl font-semibold text-zinc-100">Data sources and licences</h1>
         <p className="mt-1 max-w-3xl text-sm text-zinc-400">
-          Pahredar brings together public security data. Each source keeps its own licence, and some ask to be credited
+          This site brings together public security data. Each source keeps its own licence, and some ask to be credited
           wherever their data is shown. Every source and its terms are listed below.
         </p>
       </header>
@@ -37,7 +37,7 @@ function HubPanel({ hub }: { hub: NonNullable<Licences['hub']> }) {
   return (
     <Panel title="Where this data comes from" icon={CloudDownload}>
       <p className="text-sm text-zinc-300">
-        This install downloads all of its data from the Pahredar hub at{' '}
+        This install downloads all of its data from the hub at{' '}
         <a href={hub.url} className="text-sky-400 hover:text-sky-300">{hub.url.replace(/^https?:\/\//, '')}</a>.
         Every download is checked against the hub's signature before it is used.
       </p>

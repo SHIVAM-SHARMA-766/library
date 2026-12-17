@@ -131,7 +131,7 @@ export function FrameworksPage() {
   const total = official.reduce((n, f) => n + f.count, 0) + summary.reduce((n, f) => n + f.count, 0)
 
   return (
-    <StandardsShell title={cat?.title ?? 'Frameworks & Standards'} subtitle={cat?.subtitle ?? 'Every framework, control catalogue and standard in Pahredar.'} crumbs={[{ label: cat?.title ?? 'All frameworks' }]}>
+    <StandardsShell title={cat?.title ?? 'Frameworks & Standards'} subtitle={cat?.subtitle ?? 'Every framework, control catalogue and standard we cover.'} crumbs={[{ label: cat?.title ?? 'All frameworks' }]}>
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         <StatCard icon={Layers} tone="emerald" value={fws.data ? official.length + summary.length : '—'} label={cat ? cat.noun[0].toUpperCase() + cat.noun.slice(1) : 'Frameworks & standards'} />
         <StatCard icon={ListChecks} tone="sky" value={total ? total.toLocaleString() : '—'} label="Controls, requirements & outcomes" />
@@ -151,7 +151,7 @@ export function FrameworksPage() {
             <Panel title="Proprietary standards — plain-language summaries" icon={BookOpen}>
               <div className="mb-4 flex items-start gap-3 rounded-lg border border-amber-500/25 bg-amber-500/[0.05] px-3.5 py-2.5 text-sm text-amber-100/90">
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
-                These standards are copyrighted. Pahredar shows control numbers and short names with original summaries in its own words — not the official text. Use the publisher's documents for audits and certification.
+                These standards are copyrighted. We show control numbers and short names with original summaries in our own words — not the official text. Use the publisher's documents for audits and certification.
               </div>
               <FrameworkGrid items={summary} />
             </Panel>

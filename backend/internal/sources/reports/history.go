@@ -8,7 +8,7 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/sources/fetch"
+	"github.com/SHIVAM-SHARMA-766/library/backend/internal/sources/fetch"
 )
 
 const nvdHistoryURL = "https://services.nvd.nist.gov/rest/json/cvehistory/2.0?cveId="

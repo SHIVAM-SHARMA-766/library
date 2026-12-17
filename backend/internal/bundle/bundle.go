@@ -1,4 +1,4 @@
-// Package bundle is the format the hub at pahredar.dev2ops.in publishes its
+// Package bundle is the format the hub at library.dev2ops.in publishes its
 // data in, and that installs sync from.
 //
 // A hub directory holds:

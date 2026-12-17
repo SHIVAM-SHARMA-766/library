@@ -17,13 +17,10 @@ const ProductPage = lazy(() => import('./pages/VendorPage').then((m) => ({ defau
 const VendorsPage = lazy(() => import('./pages/VendorsPage').then((m) => ({ default: m.VendorsPage })))
 const DashboardPage = lazy(() => import('./pages/DashboardPage').then((m) => ({ default: m.DashboardPage })))
 const NewsPage = lazy(() => import('./pages/NewsPage').then((m) => ({ default: m.NewsPage })))
-const ScanPage = lazy(() => import('./pages/ScanPage').then((m) => ({ default: m.ScanPage })))
-const IPScanPage = lazy(() => import('./pages/IPScanPage').then((m) => ({ default: m.IPScanPage })))
 const LicencesPage = lazy(() => import('./pages/LicencesPage').then((m) => ({ default: m.LicencesPage })))
 const SyncPage = lazy(() => import('./pages/SyncPage').then((m) => ({ default: m.SyncPage })))
 const UsersPage = lazy(() => import('./pages/UsersPage').then((m) => ({ default: m.UsersPage })))
 const ThreatsPage = lazy(() => import('./pages/ThreatsPage').then((m) => ({ default: m.ThreatsPage })))
-const ToolDashboardPage = lazy(() => import('./pages/ToolDashboardPage').then((m) => ({ default: m.ToolDashboardPage })))
 const ArticlePage = lazy(() => import('./pages/ArticlePage').then((m) => ({ default: m.ArticlePage })))
 const ThreatTypePage = lazy(() => import('./pages/ThreatTypePage').then((m) => ({ default: m.ThreatTypePage })))
 const ThreatDetailPage = lazy(() => import('./pages/ThreatDetailPage').then((m) => ({ default: m.ThreatDetailPage })))
@@ -38,8 +35,6 @@ const CapecDetailPage = lazy(() => import('./pages/CapecDetailPage').then((m) =>
 const CweListPage = lazy(() => import('./pages/CweListPage').then((m) => ({ default: m.CweListPage })))
 const CapecListPage = lazy(() => import('./pages/CapecListPage').then((m) => ({ default: m.CapecListPage })))
 const AsvsPage = lazy(() => import('./pages/AsvsPage').then((m) => ({ default: m.AsvsPage })))
-const SbomPage = lazy(() => import('./pages/SbomPage').then((m) => ({ default: m.SbomPage })))
-const SbomDetailPage = lazy(() => import('./pages/SbomDetailPage').then((m) => ({ default: m.SbomDetailPage })))
 const D3fendPage = lazy(() => import('./pages/D3fendPage').then((m) => ({ default: m.D3fendPage })))
 const CompliancePage = lazy(() => import('./pages/CompliancePage').then((m) => ({ default: m.CompliancePage })))
 const KnowledgeBasePage = lazy(() => import('./pages/KnowledgeBasePage').then((m) => ({ default: m.KnowledgeBasePage })))
@@ -126,7 +121,7 @@ const router = createBrowserRouter([
     element: <Layout />,
     children: [
       { index: true, element: page(<DashboardPage />) },
-      { path: 'dashboard', element: page(<ToolDashboardPage />) },
+      { path: 'dashboard', element: <Navigate to="/" replace /> },
       { path: 'cves', element: <CveListPage /> },
       { path: 'cves/:id', element: page(<CveDetailPage />) },
       { path: 'cves/vendors', element: page(<VendorsPage tab="vendors" />) },
@@ -182,10 +177,6 @@ const router = createBrowserRouter([
       { path: 'd3fend/techniques', element: page(<D3fendListPage />) },
       { path: 'd3fend/:id', element: page(<D3fendDetailPage />) },
       ...attackRoutes,
-      { path: 'scan', element: priv(<ScanPage />) },
-      { path: 'ipscan', element: priv(<IPScanPage />) },
-      { path: 'sbom', element: priv(<SbomPage />) },
-      { path: 'sbom/:id', element: priv(<SbomDetailPage />) },
       { path: 'sync', element: page(<SyncPage />) },
       { path: 'licences', element: page(<LicencesPage />) },
       { path: 'users', element: priv(<UsersPage />) },

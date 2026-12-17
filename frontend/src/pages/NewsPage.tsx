@@ -27,7 +27,7 @@ export function NewsShell({ children, crumbs, view = 'top' }: { children: ReactN
       art="broadcast"
       mark={<span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-500/10 ring-1 ring-blue-500/30 sm:h-16 sm:w-16"><Newspaper className="h-8 w-8 text-blue-400" /></span>}
       title="Security news"
-      subtitle="Every cyber story from news sites and research labs — tagged by topic and linked to the CVEs, threat actors, malware, vendors and indicators Pahredar tracks."
+      subtitle="Every cyber story from news sites and research labs — tagged by topic and linked to the CVEs, threat actors, malware, vendors and indicators we track."
       nav={[
         { to: '/news', label: 'Top stories', icon: Star, active: view === 'top' },
         { to: '/news?sort=newest', label: 'Latest', icon: Sparkles, active: view === 'newest' },
@@ -218,7 +218,7 @@ function RailList({ icon: Icon, tone, title, items, active, keyOf, onPick, link,
                   <div className="flex items-baseline justify-between gap-2"><span className={`truncate text-sm ${on ? 'font-medium text-white' : 'text-zinc-300'}`}>{x.name}</span><span className="text-[11px] text-zinc-500 tabular-nums">{x.count}</span></div>
                   <div className="mt-1 h-1 overflow-hidden rounded-full bg-zinc-800"><div className={`h-full rounded-full ${TONE[tone].bar}`} style={{ width: `${(x.count / max) * 100}%`, opacity: 0.75 }} /></div>
                 </button>
-                <Link to={link(x)} title="Open in Pahredar" className="shrink-0 text-zinc-600 opacity-0 group-hover:opacity-100 hover:text-zinc-200"><ArrowRight className="h-3.5 w-3.5" /></Link>
+                <Link to={link(x)} title="Open here" className="shrink-0 text-zinc-600 opacity-0 group-hover:opacity-100 hover:text-zinc-200"><ArrowRight className="h-3.5 w-3.5" /></Link>
               </li>
             )
           })}

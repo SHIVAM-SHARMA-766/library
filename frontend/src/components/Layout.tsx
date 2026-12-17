@@ -1,11 +1,12 @@
 import { useQuery } from '@tanstack/react-query'
-import { BookOpen, Bug, ChevronsLeft, ChevronsRight, Gauge, Globe, Grid3x3, LayoutDashboard, Library, LogIn, LogOut, Menu, Newspaper, Package, Radar, RefreshCw, ScrollText, Settings, ShieldAlert, ShieldPlus, Users, X, type LucideIcon } from 'lucide-react'
+import { BookOpen, Bug, ChevronsLeft, ChevronsRight, Gauge, Grid3x3, Library, LogIn, LogOut, Menu, Newspaper, RefreshCw, ScrollText, Settings, ShieldAlert, ShieldPlus, Users, X, type LucideIcon } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, Outlet, useLocation, type Location } from 'react-router'
 import { api } from '../api/client'
 import { relativeTime } from '../lib/format'
 import { useAuth, type Role } from '../lib/auth'
 import { useEdition } from '../lib/edition'
+import { BRAND } from '../lib/brand'
 
 const COLLAPSE_KEY = 'pahredar.sidebar.collapsed'
 
@@ -15,6 +16,8 @@ interface NavLink {
   icon: LucideIcon
   active: (loc: Location) => boolean
   minRole?: Role // hidden below this role
+  accounts?: boolean // only where people sign in, not on a local install
+  localOnly?: boolean // only on a local install
 }
 
 // A group is one entry in the sidebar. Its pages are listed under it only
@@ -33,12 +36,7 @@ const under = (...roots: string[]) => (l: Location) => roots.some((r) => l.pathn
 const SECTIONS: { title?: string; items: (NavLink | NavGroup)[] }[] = [
   {
     items: [
-      {
-        label: 'Home', icon: Gauge, pages: [
-          { to: '/', label: 'Command center', icon: Gauge, active: (l) => l.pathname === '/' },
-          { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, active: under('/dashboard'), minRole: 'viewer' },
-        ],
-      },
+      { to: '/', label: 'Home', icon: Gauge, active: (l) => l.pathname === '/' },
     ],
   },
   {
@@ -55,22 +53,10 @@ const SECTIONS: { title?: string; items: (NavLink | NavGroup)[] }[] = [
     ],
   },
   {
-    title: 'Operations',
-    items: [
-      {
-        label: 'Scanners', icon: Radar, pages: [
-          { to: '/scan', label: 'Endpoint scanner', icon: Radar, active: under('/scan'), minRole: 'viewer' },
-          { to: '/ipscan', label: 'IP scanner', icon: Globe, active: under('/ipscan'), minRole: 'viewer' },
-          { to: '/sbom', label: 'SBOM scanner', icon: Package, active: under('/sbom'), minRole: 'viewer' },
-        ],
-      },
-    ],
-  },
-  {
     title: 'Knowledge',
     items: [
       {
-        label: 'Library', icon: Library, pages: [
+        label: 'Knowledge base', icon: Library, pages: [
           { to: '/kb', label: 'Overview', icon: Library, active: under('/kb') },
           // ATT&CK, CWE, CAPEC, D3FEND and CAR share one explorer; its banner switches between them.
           { to: '/attack', label: 'MITRE', icon: Grid3x3, active: under('/attack', '/cwe', '/capec', '/d3fend', '/car') },
@@ -85,7 +71,7 @@ const SECTIONS: { title?: string; items: (NavLink | NavGroup)[] }[] = [
       {
         label: 'Settings', icon: Settings, pages: [
           { to: '/sync', label: 'Data sync', icon: RefreshCw, active: under('/sync'), minRole: 'viewer' },
-          { to: '/users', label: 'Users', icon: Users, active: under('/users'), minRole: 'admin' },
+          { to: '/users', label: 'Users', icon: Users, active: under('/users'), minRole: 'admin', accounts: true },
         ],
       },
     ],
@@ -96,8 +82,8 @@ const SECTIONS: { title?: string; items: (NavLink | NavGroup)[] }[] = [
 // allowed page, or a single page.
 interface NavEntry { link: NavLink; pages: NavLink[] }
 
-function entriesFor(items: (NavLink | NavGroup)[], can: (min: Role) => boolean): NavEntry[] {
-  const allowed = (l: NavLink) => !l.minRole || can(l.minRole)
+function entriesFor(items: (NavLink | NavGroup)[], can: (min: Role) => boolean, isLocal: boolean): NavEntry[] {
+  const allowed = (l: NavLink) => (!l.minRole || can(l.minRole)) && !(l.accounts && isLocal) && !(l.localOnly && !isLocal)
   return items.flatMap((item): NavEntry[] => {
     if (!('pages' in item)) return allowed(item) ? [{ link: item, pages: [] }] : []
     const pages = item.pages.filter(allowed)
@@ -117,6 +103,7 @@ function readCollapsed(): boolean {
 
 export function Layout() {
   const location = useLocation()
+  const { version } = useEdition()
   const [collapsed, setCollapsed] = useState(readCollapsed)
   const [drawerOpen, setDrawerOpen] = useState(false)
 
@@ -158,6 +145,7 @@ export function Layout() {
           <Outlet />
           {/* The sources' licences ask for attribution; this link is where it lives. */}
           <footer className="mt-12 text-right text-[11px] text-zinc-500">
+            {version && version !== 'unknown' && <span className="mr-3">Version {version}</span>}
             <Link to="/licences" className="hover:text-zinc-300">Sources</Link>
           </footer>
         </main>
@@ -169,7 +157,7 @@ export function Layout() {
 function Brand({ compact }: { compact: boolean }) {
   const { isFree } = useEdition()
   return (
-    <Link to="/" className="flex items-center gap-2.5" title="Pahredar">
+    <Link to="/" className="flex items-center gap-2.5" title={BRAND}>
       <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-cyan-500/10 ring-1 ring-cyan-400/25">
         <svg viewBox="0 0 32 32" className="h-5 w-5" aria-hidden>
           <path d="M16 2 4 7v8c0 7.5 5.1 13.6 12 15 6.9-1.4 12-7.5 12-15V7z" fill="#22d3ee" />
@@ -178,8 +166,8 @@ function Brand({ compact }: { compact: boolean }) {
       </span>
       {!compact && (
         <span className="leading-tight">
-          <span className="block text-base font-bold tracking-tight text-white">Pahredar</span>
-          <span className="block text-[11px] text-zinc-400">{isFree ? 'Free edition' : 'Security platform'}</span>
+          <span className="block text-base font-bold tracking-tight text-white">{BRAND}</span>
+          <span className="block text-[11px] text-zinc-400">{isFree ? 'Free edition' : 'Public security data'}</span>
         </span>
       )}
     </Link>
@@ -193,13 +181,13 @@ function Sidebar({ collapsed, location, onToggle, onClose, drawer }: {
   onClose: () => void
   drawer: boolean
 }) {
-  const { can, isAuthenticated } = useAuth()
+  const { can, isAuthenticated, isLocal } = useAuth()
   // On a short screen an open group can push its own pages below the fold.
   const navRef = useRef<HTMLElement>(null)
   useEffect(() => {
     navRef.current?.querySelector('[aria-current="page"]')?.scrollIntoView({ block: 'nearest' })
   }, [location.pathname, drawer, isAuthenticated])
-  const sections = SECTIONS.map((s) => ({ title: s.title, entries: entriesFor(s.items, can) })).filter((s) => s.entries.length > 0)
+  const sections = SECTIONS.map((s) => ({ title: s.title, entries: entriesFor(s.items, can, isLocal) })).filter((s) => s.entries.length > 0)
   return (
     <>
       <div className={`flex items-center border-b border-zinc-800 px-4 py-4 ${collapsed ? 'justify-center' : 'justify-between'}`}>
@@ -237,7 +225,7 @@ function Sidebar({ collapsed, location, onToggle, onClose, drawer }: {
       </nav>
 
       <div className="space-y-2 border-t border-zinc-800 p-3">
-        <UserChip collapsed={collapsed} />
+        {!isLocal && <UserChip collapsed={collapsed} />}
         {isAuthenticated && <SyncCard collapsed={collapsed} />}
         <button
           onClick={onToggle}
@@ -270,7 +258,6 @@ function SubRow({ page, active, collapsed }: { page: NavLink; active: boolean; c
 
 function NavRow({ item, active, collapsed, group }: { item: NavLink; active: boolean; collapsed: boolean; group: boolean }) {
   const Icon = item.icon
-  const count = 0
   return (
     <Link
       to={item.to}
@@ -284,11 +271,6 @@ function NavRow({ item, active, collapsed, group }: { item: NavLink; active: boo
       {active && <span className="absolute inset-y-1.5 left-0 w-[3px] rounded-r bg-cyan-400" />}
       <Icon className={`h-[18px] w-[18px] shrink-0 ${active ? 'text-cyan-300' : 'text-zinc-400'}`} />
       {!collapsed && <span className="truncate">{item.label}</span>}
-      {count > 0 && (
-        collapsed
-          ? <span className="absolute top-1 right-1 h-2 w-2 rounded-full bg-rose-500" />
-          : <span className="ml-auto inline-flex min-w-5 items-center justify-center rounded-full bg-rose-500/20 px-1.5 text-[11px] font-semibold text-rose-300 ring-1 ring-inset ring-rose-400/30">{count}</span>
-      )}
     </Link>
   )
 }
@@ -378,7 +360,7 @@ function FirstSyncNotice() {
     <div className="mb-5 flex items-start gap-3 rounded-xl border border-l-4 border-zinc-800 border-l-sky-500 bg-sky-500/[0.04] px-5 py-3.5 text-sm">
       <RefreshCw className="mt-0.5 h-4 w-4 shrink-0 animate-spin text-sky-400 motion-reduce:animate-none" />
       <p className="text-zinc-300">
-        <span className="font-semibold text-zinc-100">Downloading data from the Pahredar hub.</span>{' '}
+        <span className="font-semibold text-zinc-100">Downloading data from the hub.</span>{' '}
         The first sync fetches about 600 MB, so pages stay empty for a few minutes. <Link to="/sync" className="text-sky-400 hover:text-sky-300">See its progress</Link>.
       </p>
     </div>

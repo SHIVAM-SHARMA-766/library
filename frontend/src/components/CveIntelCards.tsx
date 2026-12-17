@@ -155,7 +155,7 @@ export function NewsCard({ id }: { id: string }) {
       {active === 'feeds' ? <FeedArticleList items={feedItems} current={id} /> : active === 'news' ? <NewsList items={news} /> : active === 'bluesky' ? <DiscussionList items={bsky} social /> : active === 'mastodon' ? <DiscussionList items={masto} social /> : <DiscussionList items={disc} />}
       <p className="mt-3 text-xs text-zinc-500">
         {active === 'feeds'
-          ? 'Vendor PSIRT, CISA and CERT/CC, research blogs, and security news that Pahredar reads hourly.'
+          ? 'Vendor PSIRT, CISA and CERT/CC, research blogs, and security news, read hourly.'
           : active === 'news'
             ? 'Google News results for the exact CVE ID, refreshed daily.'
             : active === 'bluesky'

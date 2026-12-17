@@ -60,7 +60,7 @@ export function YearChart({ years }: { years: YearCount[] }) {
 
 export function EpssChart({ history }: { history: EpssPoint[] }) {
   if (history.length < 2) {
-    return <p className="text-sm text-zinc-500">History starts when Pahredar first loaded EPSS; points are added when the score moves by ≥ 1 point.</p>
+    return <p className="text-sm text-zinc-500">History starts when this site first loaded EPSS; points are added when the score moves by ≥ 1 point.</p>
   }
   const data = history.map((p) => ({ date: p.score_date, score: p.score }))
   return (

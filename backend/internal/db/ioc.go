@@ -291,14 +291,12 @@ func detailJSON(m map[string]any) []byte {
 }
 
 // IOCDetail is one indicator with what it connects to: the same value from
-// other feeds and other indicators of the same malware (IOCExtra adds the
-// edition's links, ioc_*.go).
+// other feeds and other indicators of the same malware.
 type IOCDetail struct {
 	IOC
 	OtherSources []IOC `json:"other_sources"`
 	SameMalware  []IOC `json:"same_malware"`
 	MalwareTotal int   `json:"malware_total"`
-	IOCExtra
 }
 
 const iocCols = `id, type, value, source, threat_type, malware, confidence, reference, first_seen, last_seen, synced_at`
@@ -345,9 +343,6 @@ func (s *Store) GetIOC(ctx context.Context, id int64) (*IOCDetail, error) {
 		if err = s.pool.QueryRow(ctx, `SELECT count(*) FROM ioc WHERE malware = $1`, d.Malware).Scan(&d.MalwareTotal); err != nil {
 			return nil, err
 		}
-	}
-	if err := s.iocExtra(ctx, &d); err != nil {
-		return nil, err
 	}
 	return &d, nil
 }

@@ -97,7 +97,7 @@ function Bulletins({ view }: { view: View }) {
         {f && f.with_iocs > 0
           ? <StatCard icon={Fingerprint} tone="emerald" value={fmtNumber(f.with_iocs)} label="Carry indicators" />
           : <StatCard icon={Building2} tone="sky" value={f ? fmtNumber(f.feeds.length) : '—'} label="Publishers" />}
-        <AboutCard title="Mapped automatically" icon={Workflow}>CVEs, affected vendors and products, threat actors, techniques and IOCs are pulled from each bulletin and linked to Pahredar.</AboutCard>
+        <AboutCard title="Mapped automatically" icon={Workflow}>CVEs, affected vendors and products, threat actors, techniques and IOCs are pulled from each bulletin and linked to their pages here.</AboutCard>
       </div>
 
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_21rem]">
@@ -212,7 +212,7 @@ function Facet({ icon: Icon, tone, title, items, active, keyOf, onPick, link }: 
                 <div className="flex items-baseline justify-between gap-2"><span className="truncate text-sm text-zinc-300">{x.name}</span><span className="text-[11px] text-zinc-500 tabular-nums">{x.count}</span></div>
                 <div className="mt-1 h-1 overflow-hidden rounded-full bg-zinc-800"><div className={`h-full rounded-full ${TONE[tone].bar}`} style={{ width: `${(x.count / max) * 100}%`, opacity: 0.75 }} /></div>
               </button>
-              <Link to={link(x)} title="Open in Pahredar" className="shrink-0 text-zinc-600 opacity-0 group-hover:opacity-100 hover:text-zinc-200"><ArrowRight className="h-3.5 w-3.5" /></Link>
+              <Link to={link(x)} title="Open here" className="shrink-0 text-zinc-600 opacity-0 group-hover:opacity-100 hover:text-zinc-200"><ArrowRight className="h-3.5 w-3.5" /></Link>
             </li>
           ))}
         </ul>

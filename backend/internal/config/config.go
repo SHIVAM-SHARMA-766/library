@@ -25,13 +25,13 @@ type Config struct {
 	AbuseCHKey         string
 	BlueskyHandle      string
 	BlueskyAppPassword string
-	// ScanAllowPrivate lets the endpoint scanner reach private/internal
-	// addresses.
-	ScanAllowPrivate bool
 	// APIKeys are automation credentials: a matching key is an admin principal
 	// (Authorization: Bearer / X-API-Key). Human access is by account; empty
 	// disables key auth.
 	APIKeys []string
+	// LocalControl makes a browser on this machine the admin, with no login.
+	// Off by default: a server must ask for a login.
+	LocalControl bool
 	// Auth: the first admin is seeded from these when no users exist.
 	AdminEmail    string
 	AdminPassword string
@@ -59,7 +59,7 @@ type Config struct {
 // The official hub and the public key its manifest verifies against. Installs sync from here
 // unless HUB_URL and HUB_PUBLIC_KEY say otherwise.
 const (
-	DefaultHubURL       = "https://pahredar.dev2ops.in/hub"
+	DefaultHubURL       = "https://library.dev2ops.in/hub"
 	DefaultHubPublicKey = "g/4dX6cGQBaSgk2zsJnzuEPyYp/sMhPLi44MWBkVFE4="
 )
 
@@ -104,11 +104,16 @@ func Load() (Config, error) {
 	if cfg.SyncEnabled, err = strconv.ParseBool(getenv("SYNC_ENABLED", "true")); err != nil {
 		return Config{}, errors.New("SYNC_ENABLED must be true or false")
 	}
-	if cfg.ScanAllowPrivate, err = strconv.ParseBool(getenv("SCAN_ALLOW_PRIVATE", "false")); err != nil {
-		return Config{}, errors.New("SCAN_ALLOW_PRIVATE must be true or false")
+	if cfg.LocalControl, err = strconv.ParseBool(getenv("LOCAL_CONTROL", "false")); err != nil {
+		return Config{}, errors.New("LOCAL_CONTROL must be true or false")
 	}
 	if cfg.AuthCookieSecure, err = strconv.ParseBool(getenv("AUTH_COOKIE_SECURE", "false")); err != nil {
 		return Config{}, errors.New("AUTH_COOKIE_SECURE must be true or false")
+	}
+	// Served over HTTPS means served to others, perhaps through a proxy that
+	// hides where requests come from: then everyone signs in.
+	if cfg.AuthCookieSecure {
+		cfg.LocalControl = false
 	}
 	durations := []durationVar{
 		{"STATS_REFRESH_INTERVAL", &cfg.Intervals.Stats, 6 * time.Hour},

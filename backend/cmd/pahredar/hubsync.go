@@ -7,11 +7,11 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/bundle"
-	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/config"
-	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/db"
-	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/hubsync"
-	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/syncer"
+	"github.com/SHIVAM-SHARMA-766/library/backend/internal/bundle"
+	"github.com/SHIVAM-SHARMA-766/library/backend/internal/config"
+	"github.com/SHIVAM-SHARMA-766/library/backend/internal/db"
+	"github.com/SHIVAM-SHARMA-766/library/backend/internal/hubsync"
+	"github.com/SHIVAM-SHARMA-766/library/backend/internal/syncer"
 )
 
 // hubSyncTasks are the free edition's sync tasks: everything comes from

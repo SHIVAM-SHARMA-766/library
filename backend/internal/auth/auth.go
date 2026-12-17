@@ -5,8 +5,8 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/db"
-	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/platform"
+	"github.com/SHIVAM-SHARMA-766/library/backend/internal/db"
+	"github.com/SHIVAM-SHARMA-766/library/backend/internal/platform"
 )
 
 // Options configures the auth service and the resolve middleware.
@@ -14,6 +14,7 @@ type Options struct {
 	CookieSecure bool          // set the Secure flag on the session cookie (behind HTTPS)
 	SessionTTL   time.Duration // session + cookie lifetime
 	APIKeys      []string      // automation keys; a matching key is an admin principal
+	Local        bool          // a browser on this machine is the admin, with no login (local.go)
 }
 
 // Service is the authentication module: login, logout, and the current
@@ -110,14 +111,11 @@ func (s *Service) logout(w http.ResponseWriter, r *http.Request) {
 // me returns the current principal (anonymous when not logged in).
 func (s *Service) me(w http.ResponseWriter, r *http.Request) {
 	p := platform.PrincipalFrom(r.Context())
-	out := map[string]any{
+	platform.WriteJSON(w, http.StatusOK, map[string]any{
 		"authenticated": p.Role != platform.RoleAnonymous,
 		"user_id":       p.UserID,
 		"name":          p.Name,
 		"role":          p.Role,
-	}
-	for k, v := range scopeFields(p) {
-		out[k] = v
-	}
-	platform.WriteJSON(w, http.StatusOK, out)
+		"local":         p.Local,
+	})
 }

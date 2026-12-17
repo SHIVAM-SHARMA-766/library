@@ -19,7 +19,7 @@ type Meta struct {
 	Notice      string `json:"notice,omitempty"`
 }
 
-const summaryNotice = "Original plain-language summaries written for Pahredar — not the official text. Control numbers and short names identify the published requirements; consult the official standard from its publisher for the authoritative wording."
+const summaryNotice = "Original plain-language summaries in our own words — not the official text. Control numbers and short names identify the published requirements; consult the official standard from its publisher for the authoritative wording."
 
 // Registry lists the frameworks in display order.
 var Registry = []Meta{

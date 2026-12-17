@@ -30,7 +30,7 @@ export const SOURCE_META: Record<string, { label: string; group: SourceGroup; bl
   vulncheck: { label: 'VulnCheck KEV', group: 'cve', blurb: 'VulnCheck’s wider exploited list (needs an API token).', unit: 'exploited CVEs', url: 'https://vulncheck.com/kev' },
   ghsa: { label: 'GitHub Advisories', group: 'cve', blurb: 'Reviewed open-source package advisories (GHSA).', unit: 'advisories', url: 'https://github.com/advisories' },
   debian: { label: 'Debian Security Tracker', group: 'cve', blurb: 'Per-release fix status for Debian packages.', unit: 'package statuses', url: 'https://security-tracker.debian.org/' },
-  'hub-sync': { label: 'Pahredar hub', group: 'cve', blurb: 'Every dataset in this install, downloaded as signed snapshots and hourly updates from the Pahredar hub.', unit: 'CVE records', url: 'https://pahredar.dev2ops.in' },
+  'hub-sync': { label: 'Data hub', group: 'cve', blurb: 'Every dataset in this install, downloaded as signed snapshots and hourly updates from the hub.', unit: 'CVE records', url: 'https://library.dev2ops.in' },
   stats: { label: 'Vendor & product stats', group: 'derived', blurb: 'Rollups behind the vendor and product pages.', unit: 'vendors' },
   exploitdb: { label: 'Exploit-DB', group: 'exploits', blurb: 'Public exploits from Offensive Security’s archive.', unit: 'exploits', url: 'https://www.exploit-db.com/' },
   metasploit: { label: 'Metasploit', group: 'exploits', blurb: 'Framework modules, with check-capable ones flagged.', unit: 'modules', url: 'https://github.com/rapid7/metasploit-framework' },
@@ -296,7 +296,7 @@ function SourceCard({ s }: { s: SourceHealth }) {
           {!s.plan ? <p className="text-zinc-600">No description for this source.</p> : (
             <>
               <div className="text-zinc-400">
-                {s.plan.mode === 'incremental' ? 'Incremental: reads only what changed since the stored cursor; a full run re-reads everything.' : s.plan.mode === 'snapshot' ? 'Snapshot: fetches the whole upstream set each run and replaces what is stored.' : 'Derived: computed from data already in Pahredar.'}
+                {s.plan.mode === 'incremental' ? 'Incremental: reads only what changed since the stored cursor; a full run re-reads everything.' : s.plan.mode === 'snapshot' ? 'Snapshot: fetches the whole upstream set each run and replaces what is stored.' : 'Derived: computed from data already here.'}
               </div>
               <ol className="space-y-2">
                 {s.plan.steps.map((st, i) => (
@@ -402,7 +402,7 @@ function latestTitle(src: string) {
   if (src === 'epss') return 'Biggest risers this week'
   if (['sigma', 'suricata', 'snort', 'nmap', 'splunk', 'elastic', 'yara', 'greenbone'].includes(src)) return 'Rules for the newest CVEs'
   if (src === 'nvd') return 'Latest NVD changes'
-  return 'Newest in Pahredar'
+  return 'Newest here'
 }
 
 function changeText(r: SyncRun) {
@@ -477,38 +477,5 @@ function RunBars({ runs }: { runs: SyncRun[] }) {
           style={{ height: r.status === 'failed' ? '100%' : `${Math.max(12, Math.sqrt(changes[i] / max) * 100)}%` }} />
       ))}
     </div>
-  )
-}
-
-// HealthSummary: one line per group with counts, linking to its sources view.
-export function HealthSummary() {
-  const q = useSources()
-  if (!q.data) return null
-  const groups: [string, SourceGroup[], string][] = [
-    ['CVE & exploits', ['cve', 'exploits', 'derived'], '/sync?section=cve'],
-    ['Detection', ['detection'], '/sync?section=detection'],
-    ['Threat intel', ['threat'], '/sync?section=threat'],
-    ['News & advisories', ['feeds'], '/sync?section=news'],
-    ['Library', ['kb'], '/sync?section=library'],
-    ['Standards', ['standards'], '/sync?section=standards'],
-  ]
-  return (
-    <ul className="divide-y divide-zinc-800/70">
-      {groups.map(([label, gs, to]) => {
-        const list = q.data.sources.filter((s) => gs.includes(SOURCE_META[s.source]?.group))
-        if (list.length === 0) return null
-        const failing = list.filter((s) => health(s) === 'failing').length
-        const stale = list.filter((s) => health(s) === 'stale').length
-        return (
-          <li key={label}>
-            <Link to={to} className="flex items-center gap-3 px-5 py-2.5 hover:bg-zinc-800/30">
-              <span className={`h-2 w-2 shrink-0 rounded-full ${failing ? 'bg-red-400' : stale ? 'bg-amber-400' : 'bg-emerald-400'}`} />
-              <span className="flex-1 text-sm text-zinc-200">{label}</span>
-              <span className="text-xs text-zinc-500">{list.length} source{list.length === 1 ? '' : 's'}{failing ? ` · ${failing} failing` : ''}{stale ? ` · ${stale} stale` : ''}</span>
-            </Link>
-          </li>
-        )
-      })}
-    </ul>
   )
 }

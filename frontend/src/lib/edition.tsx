@@ -5,5 +5,5 @@ import { api } from '../api/client'
 // installs show a first-sync notice and their own label.
 export function useEdition() {
   const q = useQuery({ queryKey: ['edition'], queryFn: api.edition, staleTime: Infinity, retry: 1 })
-  return { edition: q.data?.edition, isFree: q.data?.edition === 'free', loaded: q.isSuccess }
+  return { edition: q.data?.edition, isFree: q.data?.edition === 'free', version: q.data?.version, loaded: q.isSuccess }
 }

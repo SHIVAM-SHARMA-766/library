@@ -4,8 +4,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/cverecord"
-	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/db"
+	"github.com/SHIVAM-SHARMA-766/library/backend/internal/cverecord"
+	"github.com/SHIVAM-SHARMA-766/library/backend/internal/db"
 )
 
 func TestAssess(t *testing.T) {

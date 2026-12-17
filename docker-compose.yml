@@ -17,18 +17,22 @@ services:
     restart: unless-stopped
 
   backend:
-    build: ./backend
+    build:
+      context: ./backend
+      args:
+        VERSION: ${APP_VERSION:-unknown}
     environment:
       DATABASE_URL: postgres://pahredar:${POSTGRES_PASSWORD}@postgres:5432/pahredar?sslmode=disable
       DATA_DIR: /var/lib/pahredar
+      # No login when opened on this machine; any other host name needs one.
+      LOCAL_CONTROL: ${LOCAL_CONTROL:-true}
+      API_KEY: ${API_KEY:-}
       ADMIN_EMAIL: ${ADMIN_EMAIL:-}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
       AUTH_COOKIE_SECURE: ${AUTH_COOKIE_SECURE:-false}
       AUTH_SESSION_TTL: ${AUTH_SESSION_TTL:-168h}
-      API_KEY: ${API_KEY:-}
       HUB_SYNC_INTERVAL: ${HUB_SYNC_INTERVAL:-1h}
       SYNC_ENABLED: ${SYNC_ENABLED:-true}
-      SCAN_ALLOW_PRIVATE: ${SCAN_ALLOW_PRIVATE:-false}
       NVD_API_KEY: ${NVD_API_KEY:-}
       GITHUB_TOKEN: ${GITHUB_TOKEN:-}
       OTX_API_KEY: ${OTX_API_KEY:-}
@@ -39,10 +43,6 @@ services:
     volumes:
       # Downloads from the hub; about 700 MB during the first sync.
       - workdir:/var/lib/pahredar
-    # Lets the scanner reach this machine as host.docker.internal
-    # (only with SCAN_ALLOW_PRIVATE=true).
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
     depends_on:
       postgres:
         condition: service_healthy
@@ -59,7 +59,7 @@ services:
       backend:
         condition: service_healthy
     ports:
-      - "127.0.0.1:${PORT:-3001}:80"
+      - "127.0.0.1:${PORT:-3010}:80"
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1/"]
       interval: 30s

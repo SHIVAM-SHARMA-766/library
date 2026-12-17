@@ -1,10 +1,10 @@
 package main
 
 import (
-	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/config"
-	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/db"
-	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/hubsync"
-	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/syncer"
+	"github.com/SHIVAM-SHARMA-766/library/backend/internal/config"
+	"github.com/SHIVAM-SHARMA-766/library/backend/internal/db"
+	"github.com/SHIVAM-SHARMA-766/library/backend/internal/hubsync"
+	"github.com/SHIVAM-SHARMA-766/library/backend/internal/syncer"
 )
 
 // statsInputs: new hub data makes the stats stale.

@@ -13,7 +13,7 @@ import (
 	"time"
 )
 
-const UserAgent = "pahredar (+https://github.com/SHIVAM-SHARMA-766/pahredar)"
+const UserAgent = "pahredar (+https://github.com/SHIVAM-SHARMA-766/library)"
 
 // NewClient returns a client without an overall timeout (downloads can be
 // large); callers bound requests with their context.

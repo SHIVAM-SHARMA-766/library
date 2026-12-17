@@ -70,7 +70,7 @@ export function ArticlePage() {
             </div>
           )}
           <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-4">
-            <div className="flex items-center gap-2 text-xs font-semibold tracking-wider text-zinc-500 uppercase"><Workflow className={`h-4 w-4 ${TONE[accent].text}`} />Mapped in Pahredar</div>
+            <div className="flex items-center gap-2 text-xs font-semibold tracking-wider text-zinc-500 uppercase"><Workflow className={`h-4 w-4 ${TONE[accent].text}`} />What it maps to</div>
             <div className="mt-3 grid grid-cols-3 gap-2">
               {chain.map((c) => (
                 <a key={c.label} href={c.href} className={`rounded-lg p-2.5 ring-1 transition-colors ${c.n ? 'bg-zinc-950/50 ring-zinc-800 hover:ring-zinc-700' : 'bg-zinc-950/20 opacity-50 ring-zinc-800/60'}`}>
@@ -128,7 +128,7 @@ export function ArticlePage() {
       )}
 
       {iocs.length > 0 && (
-        <Panel id="iocs" icon={Fingerprint} tone="emerald" title="Indicators" count={iocs.length} note={`${a.known_iocs.length} already in Pahredar's threat feeds`}>
+        <Panel id="iocs" icon={Fingerprint} tone="emerald" title="Indicators" count={iocs.length} note={`${a.known_iocs.length} already in our threat feeds`}>
           <ul className="divide-y divide-zinc-800/70">
             {iocs.slice(0, 200).map(([type, v]) => {
               const k = known.get(v)
@@ -181,7 +181,7 @@ function Preview({ text, source, url, accent }: { text: string; source: string; 
     return (
       <div className="flex items-center gap-3 rounded-xl border border-dashed border-zinc-800 px-5 py-4 text-sm text-zinc-500">
         <FileText className="h-4 w-4 shrink-0" />
-        A readable preview appears once Pahredar reads this article’s page (on the next feed syncs). Until then, read it at <a href={url} target="_blank" rel="noreferrer" className={TONE[accent].text}>{source}</a>.
+        A readable preview appears once we read this article’s page (on the next feed syncs). Until then, read it at <a href={url} target="_blank" rel="noreferrer" className={TONE[accent].text}>{source}</a>.
       </div>
     )
   }

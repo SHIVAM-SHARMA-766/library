@@ -1,4 +1,4 @@
-// A radial score gauge, shared by the scanner, CVE, and vendor pages.
+// A radial score gauge, shared by the CVE and vendor pages.
 export function Gauge({ value, max, display, caption, color, risk }: {
   value: number
   max: number

@@ -41,8 +41,8 @@ export const SOURCE_ROLE: Record<string, SourceRole> = {
   },
   ghsa: {
     gives: ['package advisories', 'ecosystems', 'affected packages', 'fixed versions'],
-    shows: [['Advisories', '/advisories'], ['SBOM', '/sbom']],
-    down: 'Open-source package advisories and SBOM matches go stale.',
+    shows: [['Advisories', '/advisories']],
+    down: 'Open-source package advisories go stale.',
   },
   debian: {
     gives: ['per-release fix status', 'fixed versions', 'urgency'],
@@ -66,8 +66,8 @@ export const SOURCE_ROLE: Record<string, SourceRole> = {
   },
   nuclei: {
     gives: ['Nuclei templates per CVE'],
-    shows: [['CVE explorer · Detection', '/cves'], ['Scanner', '/scan']],
-    down: 'New Nuclei checks are not shown or used by the scanner.',
+    shows: [['CVE explorer · Detection', '/cves']],
+    down: 'New Nuclei checks are not shown.',
   },
   github: {
     gives: ['proof-of-concept repositories'],
@@ -99,7 +99,7 @@ export const SOURCE_ROLE: Record<string, SourceRole> = {
   },
   attack: {
     gives: ['CVE → ATT&CK technique mappings'],
-    shows: [['CVE explorer · Library', '/cves'], ['ATT&CK', '/attack']],
+    shows: [['CVE explorer · Knowledge base', '/cves'], ['ATT&CK', '/attack']],
     down: 'CVE pages lose the “how it is exploited” technique narrative for new KEV entries.',
   },
   attack_matrix: {

@@ -16,16 +16,14 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/api"
-	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/auth"
-	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/config"
-	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/db"
-	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/jobs"
-	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/platform"
-	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/scanner"
-	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/sources/fetch"
-	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/sources/reports"
-	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/syncer"
+	"github.com/SHIVAM-SHARMA-766/library/backend/internal/api"
+	"github.com/SHIVAM-SHARMA-766/library/backend/internal/auth"
+	"github.com/SHIVAM-SHARMA-766/library/backend/internal/config"
+	"github.com/SHIVAM-SHARMA-766/library/backend/internal/db"
+	"github.com/SHIVAM-SHARMA-766/library/backend/internal/platform"
+	"github.com/SHIVAM-SHARMA-766/library/backend/internal/sources/fetch"
+	"github.com/SHIVAM-SHARMA-766/library/backend/internal/sources/reports"
+	"github.com/SHIVAM-SHARMA-766/library/backend/internal/syncer"
 )
 
 const usage = `usage: pahredar <command>
@@ -143,15 +141,6 @@ func serve(ctx context.Context, cfg config.Config) error {
 		return err
 	}
 
-	// Durable task queue + worker pool (survives restarts; see docs P2).
-	queue := jobs.New(store, slog.Default())
-	jobsCtx, stopJobs := context.WithCancel(ctx)
-	jobsDone := make(chan struct{})
-	go func() { defer close(jobsDone); queue.Work(jobsCtx, 2) }()
-
-	// The edition's background work.
-	startEditionLoops(jobsCtx, cfg, store, queue)
-
 	syncCtx, stopSync := context.WithCancel(ctx)
 	syncDone := make(chan struct{})
 	var sched *syncer.Scheduler
@@ -194,16 +183,17 @@ func serve(ctx context.Context, cfg config.Config) error {
 		close(syncDone)
 	}
 
-	plat := &platform.Platform{Store: store, Log: slog.Default(), Jobs: queue}
+	plat := &platform.Platform{Store: store, Log: slog.Default()}
 	srv := &http.Server{
 		Addr: cfg.HTTPAddr,
 		Handler: api.New(plat, sched, reports.New(fetch.NewClient(), reports.Keys{
 			NVD: cfg.NVDAPIKey, GitHub: cfg.GitHubToken, OTX: cfg.OTXKey, AbuseCH: cfg.AbuseCHKey,
 			BlueskyHandle: cfg.BlueskyHandle, BlueskyPassword: cfg.BlueskyAppPassword,
-		}), scanner.Config{AllowPrivate: cfg.ScanAllowPrivate, ExtraConfig: scannerExtra(cfg)}, auth.Options{
+		}), auth.Options{
 			CookieSecure: cfg.AuthCookieSecure,
 			SessionTTL:   cfg.AuthSessionTTL,
 			APIKeys:      cfg.APIKeys,
+			Local:        cfg.LocalControl,
 		}),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       15 * time.Second,
@@ -225,7 +215,6 @@ func serve(ctx context.Context, cfg config.Config) error {
 
 	slog.Info("shutting down")
 	stopSync()
-	stopJobs()
 	shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 	if serveErr == nil {
@@ -240,11 +229,6 @@ func serve(ctx context.Context, cfg config.Config) error {
 	case <-syncDone:
 	case <-shutdownCtx.Done():
 		slog.Warn("sync did not stop within the shutdown timeout")
-	}
-	select {
-	case <-jobsDone:
-	case <-shutdownCtx.Done():
-		slog.Warn("job queue did not stop within the shutdown timeout")
 	}
 	return serveErr
 }
@@ -261,6 +245,9 @@ func bootstrapAdmin(ctx context.Context, store *db.Store, cfg config.Config) err
 		return nil
 	}
 	if cfg.AdminEmail == "" || cfg.AdminPassword == "" {
+		if cfg.LocalControl {
+			return nil // no login needed on this machine
+		}
 		slog.Warn("no accounts exist; set ADMIN_EMAIL and ADMIN_PASSWORD to seed the first admin (automation can still use API_KEY)")
 		return nil
 	}

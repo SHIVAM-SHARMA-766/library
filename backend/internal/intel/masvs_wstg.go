@@ -3,7 +3,7 @@ package intel
 import (
 	"net/http"
 
-	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/platform"
+	"github.com/SHIVAM-SHARMA-766/library/backend/internal/platform"
 )
 
 // masvsList returns the OWASP MASVS controls for the knowledge-base view.

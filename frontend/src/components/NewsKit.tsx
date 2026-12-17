@@ -4,6 +4,7 @@ import type { LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { api } from '../api/client'
+import { useAuth } from '../lib/auth'
 import type { ArticleEntities, CveBadge, EntityRef } from '../api/types'
 import { TONE } from '../lib/attack'
 import type { Tone } from '../lib/attack'
@@ -101,12 +102,14 @@ export const KIND_TEXT: Record<string, string> = { news: 'News', research: 'Rese
 
 export function BookmarkButton({ url, on, invalidate = ['news'] }: { url: string; on: boolean; invalidate?: string[] }) {
   const qc = useQueryClient()
+  const { can } = useAuth()
   const m = useMutation({
     mutationFn: () => api.setBookmark(url, !on),
     onSuccess: () => invalidate.forEach((k) => qc.invalidateQueries({ queryKey: [k] })),
   })
+  if (!can('operator')) return null
   return (
-    <button onClick={() => m.mutate()} disabled={m.isPending} title={on ? 'Saved — kept past retention. Click to remove.' : 'Save this article (needs operator sign-in)'}
+    <button onClick={() => m.mutate()} disabled={m.isPending} title={on ? 'Saved — kept past retention. Click to remove.' : 'Save this article'}
       className={`rounded-md p-1.5 transition-colors ${on ? 'text-amber-300 hover:bg-amber-500/10' : 'text-zinc-500 hover:bg-zinc-800 hover:text-zinc-200'}`}>
       {on ? <BookmarkCheck className="h-4 w-4" /> : <Bookmark className="h-4 w-4" />}
     </button>

@@ -15,7 +15,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/sources/fetch"
+	"github.com/SHIVAM-SHARMA-766/library/backend/internal/sources/fetch"
 )
 
 const (

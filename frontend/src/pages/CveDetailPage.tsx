@@ -45,7 +45,7 @@ export function CveDetailPage() {
   const c = query.data
 
   return (
-    <CveShell title="Vulnerability record" subtitle="The CVE record enriched with NVD, CISA KEV, EPSS, public exploits, detections — and mapped into the Library." crumbs={crumbs} url={url}>
+    <CveShell title="Vulnerability record" subtitle="The CVE record enriched with NVD, CISA KEV, EPSS, public exploits, detections — and mapped into the knowledge base." crumbs={crumbs} url={url}>
       <Header c={c} />
       {c.state !== 'REJECTED' && <AssessmentBanner c={c} />}
       <KeyFacts c={c} />
@@ -58,7 +58,7 @@ type TabKey = 'overview' | 'library' | 'detection' | 'remediation' | 'exploits' 
 
 const TABS: [TabKey, string, LucideIcon][] = [
   ['overview', 'Overview', LayoutDashboard],
-  ['library', 'Library', BookOpen],
+  ['library', 'Knowledge base', BookOpen],
   ['detection', 'Detection', Radar],
   ['remediation', 'Remediation', Wrench],
   ['exploits', 'Exploits', Bomb],
@@ -254,7 +254,7 @@ function AtAGlance({ c, onOpen }: { c: CveDetail; onOpen: (tab: TabKey) => void 
     ['ATT&CK', attackSummary, 'library'],
     ['Detect', det.isPending ? 'Loading…' : (scanCount || ids || sigma || yara) ? [scanCount && `${scanCount} active check${scanCount === 1 ? '' : 's'}`, ids && `${ids} network rule${ids === 1 ? '' : 's'}`, sigma && `${sigma} log / SIEM rule${sigma === 1 ? '' : 's'}`, yara && `${yara} YARA rule${yara === 1 ? '' : 's'}`].filter(Boolean).join(' · ') : 'No ready-made rule; version checks and hunting hints available', 'detection'],
     ['Fix', fixes.length ? `Fixed versions listed for ${fixes.length} product${fixes.length === 1 ? '' : 's'}` : c.advisory.solutions.length ? 'Vendor solution published' : c.advisory.workarounds.length ? 'Workaround only' : 'No fix listed in the record; check vendor advisories', 'remediation'],
-    ['Coverage', articles.isPending ? 'Loading…' : `${articles.data?.items.length ?? 0} article${articles.data?.items.length === 1 ? '' : 's'} in Pahredar's feeds`, 'intel'],
+    ['Coverage', articles.isPending ? 'Loading…' : `${articles.data?.items.length ?? 0} article${articles.data?.items.length === 1 ? '' : 's'} in our feeds`, 'intel'],
   ]
   return (
     <Card title="At a glance">

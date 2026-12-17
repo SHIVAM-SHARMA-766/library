@@ -48,7 +48,7 @@ export function CveLibraryTab({ id }: { id: string }) {
   const lib = q.data
   if (lib.cwes.length === 0 && lib.techniques.length === 0) {
     return (
-      <Section icon={BookOpen} tone="amber" title="Library mapping">
+      <Section icon={BookOpen} tone="amber" title="Knowledge base mapping">
         <Empty>This CVE has no weakness (CWE) classification or ATT&CK mapping yet, so it can’t be linked into the Library.</Empty>
       </Section>
     )
@@ -151,7 +151,7 @@ function Chain({ lib, onJump }: { lib: CveLibrary; onJump: (k: string) => void }
       <div className="flex items-center gap-2.5">
         <BookOpen className="h-[18px] w-[18px] text-amber-400" />
         <h2 className="text-[15px] font-semibold text-zinc-100">From flaw to defence</h2>
-        <span className="text-xs text-zinc-500">How this CVE connects across the Library</span>
+        <span className="text-xs text-zinc-500">How this CVE connects across the knowledge base</span>
       </div>
       <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6">
         {STEPS.map((s, i) => {

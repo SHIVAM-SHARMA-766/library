@@ -1,8 +1,9 @@
 import { useQuery } from '@tanstack/react-query'
 import { Activity, AlertTriangle, ArrowDownRight, ArrowRight, ArrowUpRight, Bomb, CalendarDays, Flame, Gauge, LayoutDashboard, Megaphone, PieChart, Radar, ScrollText, ShieldAlert, Skull, Sparkles, TrendingUp, Users } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
+import { lazy, Suspense } from 'react'
 import type { ReactNode } from 'react'
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { api } from '../api/client'
 import type { CveBadge, CveSummary, DailyCount, Dashboard, SeverityMix } from '../api/types'
 import { ErrorPanel, Loading, MitreShell } from '../components/AttackKit'
@@ -15,13 +16,17 @@ import { useOrigin } from '../lib/origin'
 import { explorerLink } from '../lib/query'
 import { bestScore, chartSeries, severityText } from '../lib/severity'
 
+// The trend explorer draws with Recharts, so it loads after the page.
+const MetricWidget = lazy(() => import('../components/MetricWidget').then((m) => ({ default: m.MetricWidget })))
+
 // DashboardPage (/) is the public command center: one page of public data
 // — the vulnerability pulse, the week's threat landscape, trending CVEs and
-// advisories, and the CVE lists that need attention — every block linking
-// into its own section. Personal posture and analysis live on /dashboard.
+// advisories, the CVE lists that need attention, and the trend explorer —
+// every block linking into its own section.
 
 export function DashboardPage() {
   useOrigin('Dashboard')
+  const [params, setParams] = useSearchParams()
   const query = useQuery({ queryKey: ['dashboard'], queryFn: api.dashboard, refetchInterval: 5 * 60_000 })
   const d = query.data
 
@@ -54,6 +59,10 @@ export function DashboardPage() {
             <CveListPanel icon={AlertTriangle} tone="orange" title="Recently added to CISA KEV" params={{ kev: 'true', sort: 'kev_added', page_size: '7' }} more={explorerLink('is:kev', 'kev_added')} meta={(c) => fmtDate(c.kev_date_added)} metaTitle="Date CISA added the CVE to KEV" />
             <CveListPanel icon={TrendingUp} tone="violet" title="Likely exploited, not in KEV" params={{ kev: 'false', sort: 'epss', published_from: daysAgo(89), page_size: '7' }} more={explorerLink('age:<90 -is:kev', 'epss')} meta={(c) => `EPSS ${fmtEpss(c.epss_score)}`} metaTitle="Probability of exploitation in the next 30 days (published in the last 90 days)" />
           </div>
+
+          <Suspense fallback={<Loading />}>
+            <MetricWidget params={params} setParams={(p) => setParams(p, { replace: true, preventScrollReset: true })} />
+          </Suspense>
         </>
       )}
     </MitreShell>
@@ -68,7 +77,7 @@ function daysAgo(n: number): string {
 }
 
 // Sums a field over the n days ending `back` days before the last day.
-function window(daily: DailyCount[], n: number, back: number, pick: (d: DailyCount) => number): number {
+function sumDays(daily: DailyCount[], n: number, back: number, pick: (d: DailyCount) => number): number {
   const end = daily.length - back
   return daily.slice(Math.max(0, end - n), end).reduce((a, d) => a + pick(d), 0)
 }
@@ -95,9 +104,9 @@ function More({ to, children = 'View all' }: { to: string; children?: ReactNode 
 // Pulse: the vulnerability headline numbers, each with its change against
 // the previous period and a link into the explorer.
 function Pulse({ d }: { d: Dashboard }) {
-  const crit7Prev = window(d.daily, 7, 7, (x) => x.critical)
-  const pub7Prev = window(d.daily, 7, 7, all)
-  const pub30Prev = window(d.daily, 30, 30, all)
+  const crit7Prev = sumDays(d.daily, 7, 7, (x) => x.critical)
+  const pub7Prev = sumDays(d.daily, 7, 7, all)
+  const pub30Prev = sumDays(d.daily, 30, 30, all)
   const spark = d.daily.slice(-30).map(all)
   return (
     <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-[1.4fr_1fr_1fr_1fr_1fr]">

@@ -10,6 +10,7 @@ import { cleanText, DOMAINS, platformIcon, tacticLabel, tacticMeta, TONE, useAtt
 import type { Tone } from '../lib/attack'
 import type { AttackDomain } from '../api/types'
 import { ErrorBox } from './ui'
+import { BRAND } from '../lib/brand'
 
 // AttackKit: the shared building blocks of the MITRE knowledge-base explorers
 // (ATT&CK, CWE, CAPEC) — the banner + section nav every page sits in, and the
@@ -40,7 +41,7 @@ const BRANDS = {
   vuln: { name: 'CVE', word: 'text-amber-400', art: { main: '#f59e0b', light: '#fbbf24', pale: '#fde68a' } },
   threat: { name: 'Threat intel', word: 'text-rose-400', art: { main: '#f43f5e', light: '#fb7185', pale: '#fda4af' } },
   news: { name: 'News', word: 'text-blue-400', art: { main: '#3b82f6', light: '#60a5fa', pale: '#93c5fd' } },
-  command: { name: 'Pahredar', word: 'text-cyan-400', art: { main: '#06b6d4', light: '#22d3ee', pale: '#a5f3fc' } },
+  command: { name: BRAND, word: 'text-cyan-400', art: { main: '#06b6d4', light: '#22d3ee', pale: '#a5f3fc' } },
   advisory: { name: 'Advisories', word: 'text-teal-400', art: { main: '#14b8a6', light: '#2dd4bf', pale: '#99f6e4' } },
 } as const
 

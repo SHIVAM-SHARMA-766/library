@@ -105,7 +105,7 @@ export function KnowledgeBasePage() {
   ].map((u) => ({ ...u, at: sources.find((x) => x.source === u.source)?.last_success_at }))
 
   return (
-    <KbHubShell title="Library" subtitle="The reference layer behind every CVE — weaknesses, attack patterns, techniques, defenses, testing guides and compliance controls, all interlinked.">
+    <KbHubShell title="Knowledge base" subtitle="The reference layer behind every CVE — weaknesses, attack patterns, techniques, defenses, testing guides and compliance controls, all interlinked.">
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 2xl:grid-cols-5">
         <StatCard icon={Library} tone="violet" value={n(totals)} label="Total entries" />
         <StatCard icon={Grid3x3} tone="red" value={n(s?.attack)} label="ATT&CK techniques" to="/attack/techniques" />
@@ -155,7 +155,7 @@ export function KnowledgeBasePage() {
           <Info className="mt-0.5 h-7 w-7 shrink-0 text-violet-400" />
           <div>
             <h2 className="text-lg font-semibold text-zinc-100">About the Knowledge Base</h2>
-            <p className="mt-2 text-sm leading-relaxed text-zinc-300">Every CVE in Pahredar connects to reference knowledge: the weakness behind it (CWE), how it is exploited (CAPEC), the adversary technique it enables (ATT&CK), the defenses and detections that answer it (D3FEND, CAR), and the controls that mitigate it (NIST 800-53 and other frameworks). OWASP's standards cover how to build and test against those weaknesses.</p>
+            <p className="mt-2 text-sm leading-relaxed text-zinc-300">Every CVE here connects to reference knowledge: the weakness behind it (CWE), how it is exploited (CAPEC), the adversary technique it enables (ATT&CK), the defenses and detections that answer it (D3FEND, CAR), and the controls that mitigate it (NIST 800-53 and other frameworks). OWASP's standards cover how to build and test against those weaknesses.</p>
           </div>
         </div>
         <div className="border-t border-zinc-800 p-5 lg:border-t-0 lg:border-l">

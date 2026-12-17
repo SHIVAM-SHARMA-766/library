@@ -26,7 +26,7 @@ export const SECTIONS: { key: string; label: string; icon: LucideIcon; groups: S
   { key: 'detection', label: 'Detection', icon: ShieldCheck, groups: ['detection'], intro: 'Rule and check repositories behind the Detection tab on every CVE.' },
   { key: 'threat', label: 'Threat intel', icon: Radar, groups: ['threat'], intro: 'The abuse.ch feeds behind the threat-intelligence indicators.' },
   { key: 'news', label: 'News & advisories', icon: Newspaper, groups: ['feeds'], intro: 'All news, research, vendor and government feeds are read in one sync, hourly; articles are tagged and mapped after each run.' },
-  { key: 'library', label: 'Library', icon: BookOpen, groups: ['kb'], intro: 'ATT&CK, CWE, CAPEC, D3FEND, CAR and the mappings between them.' },
+  { key: 'library', label: 'Knowledge base', icon: BookOpen, groups: ['kb'], intro: 'ATT&CK, CWE, CAPEC, D3FEND, CAR and the mappings between them.' },
   { key: 'standards', label: 'Standards', icon: ScrollText, groups: ['standards'], intro: 'Frameworks, catalogues and control mappings behind Standards & compliance.' },
 ]
 
@@ -46,7 +46,7 @@ export function SyncPage() {
       art="bars"
       mark={<span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-cyan-500/10 ring-1 ring-cyan-500/30 sm:h-16 sm:w-16"><RefreshCw className="h-8 w-8 text-cyan-400" /></span>}
       title={section ? `${section.label} sources` : 'Data sync'}
-      subtitle={section?.intro ?? 'Where Pahredar’s data comes from, grouped by the section each source feeds — what each one adds, how fresh it is, and what goes stale if it stops.'}
+      subtitle={section?.intro ?? 'Where the data comes from, grouped by the section each source feeds — what each one adds, how fresh it is, and what goes stale if it stops.'}
       nav={isAuthenticated ? nav : undefined}
       root={{ label: 'Data sync', to: '/sync' }}
       crumbs={section ? [{ label: section.label }] : undefined}

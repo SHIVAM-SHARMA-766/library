@@ -1,4 +1,4 @@
-module github.com/SHIVAM-SHARMA-766/pahredar/backend
+module github.com/SHIVAM-SHARMA-766/library/backend
 
 go 1.26.7
 

@@ -357,29 +357,6 @@ export interface ControlEntry {
   techniques: { id: string; name: string }[]
 }
 
-// SbomSummary is one uploaded SBOM in the supply-chain module list.
-export interface SbomSummary {
-  id: number
-  name: string
-  created_at: string
-  component_count: number
-  vulnerable_count: number
-  vuln_count: number
-  source?: string
-}
-
-export interface SbomComponent {
-  name: string
-  version: string
-  ecosystem?: string
-  purl?: string
-  vuln_ids: string[]
-}
-
-export interface SbomDetail extends SbomSummary {
-  components: SbomComponent[]
-}
-
 // ASVSRequirement is one OWASP ASVS verification requirement.
 export interface ASVSRequirement {
   req_id: string
@@ -869,130 +846,6 @@ export interface FeedInfo {
 
 // --- Endpoint scanner (POST /api/v1/scan) ------------------------------------
 
-export type ScanSeverity = 'critical' | 'high' | 'medium' | 'low' | 'info' | 'good'
-
-export interface ScanEvidence {
-  request: string
-  response: string
-  snippet?: string
-}
-
-export interface ScanFinding {
-  severity: ScanSeverity
-  category: string
-  title: string
-  detail?: string
-  // Present on Pahredar's own active checks: the request sent and the
-  // response that proves the finding.
-  evidence?: ScanEvidence
-}
-
-export interface ScanTechCve {
-  id: string
-  severity: string
-  kev: boolean
-}
-
-export interface ScanTech {
-  name: string
-  version?: string
-  from: string
-  cves?: {
-    vendor: string
-    product: string
-    total: number
-    kev: number
-    critical: number
-    examples: ScanTechCve[]
-  }
-}
-
-export interface ScanReport {
-  target: string
-  url: string
-  host: string
-  ip: string
-  scanned_at: string
-  duration: string
-  grade: string
-  score: number
-  findings: ScanFinding[]
-  domain: {
-    domain: string
-    registrar?: string
-    registrant_org?: string
-    created?: string
-    updated?: string
-    expires?: string
-    statuses: string[]
-    nameservers: string[]
-    dnssec: boolean
-  } | null
-  net: {
-    ip: string
-    ptr?: string
-    asn?: string
-    as_org?: string
-    net_name?: string
-    net_range?: string
-    country?: string
-    org?: string
-  } | null
-  dns: {
-    a: string[]
-    aaaa: string[]
-    mx: string[]
-    ns: string[]
-    txt: string[]
-    caa: string[]
-    spf: string
-    dmarc: string
-    dkim: string[]
-    mta_sts: string
-    tls_rpt: boolean
-    bimi: boolean
-  } | null
-  tls: {
-    supported: boolean
-    version: string
-    min_observed: string
-    cipher: string
-    issuer: string
-    subject: string
-    sans: string[]
-    not_before: string
-    not_after: string
-    days_left: number
-    key_type: string
-    self_signed: boolean
-    host_match: boolean
-  } | null
-  http: {
-    final_url: string
-    status: number
-    server: string
-    powered_by: string
-    https_redirect: boolean
-    methods: string[]
-  } | null
-  waf: string
-  favicon: { url: string; mmh3: string; sha256: string; size: number } | null
-  headers: { name: string; present: boolean; value?: string }[]
-  all_headers: { name: string; value: string }[]
-  cookies: { name: string; secure: boolean; http_only: boolean; same_site: string }[]
-  tech: ScanTech[]
-  paths: { path: string; status: number; exposed: boolean }[]
-  subdomains: string[]
-  related: {
-    security_txt: boolean
-    contacts: string[]
-    subdomains: string[]
-    assets: string[]
-    disallowed: string[]
-  } | null
-  errors: string[]
-}
-
 
 
 
@@ -1000,6 +853,7 @@ export interface ScanReport {
 export interface Me {
   authenticated: boolean
   user_id: number
+  local?: boolean // admin without a login: this browser is on the same machine
   name: string
   role: 'anonymous' | 'viewer' | 'operator' | 'admin'
 }
@@ -1024,7 +878,6 @@ export interface User {
   created_at: string
   disabled_at?: string
 }
-
 
 
 export interface Advisory {
@@ -1209,99 +1062,6 @@ export interface IOCStats {
 
 
 
-
-export interface IPScanReport {
-  ip: string
-  version: number
-  type: string
-  ptr?: string
-  net: {
-    ip: string
-    ptr?: string
-    asn?: string
-    as_org?: string
-    net_name?: string
-    net_range?: string
-    country?: string
-    org?: string
-  } | null
-  geo: {
-    country?: string
-    country_code?: string
-    region?: string
-    city?: string
-    zip?: string
-    timezone?: string
-    lat?: number
-    lon?: number
-    isp?: string
-    org?: string
-    as?: string
-    as_name?: string
-    mobile: boolean
-    proxy: boolean
-    hosting: boolean
-  } | null
-  blocklist: {
-    checked: number
-    listed: number
-    hits: { zone: string; codes: string[]; reason?: string }[]
-    lists: string[]
-  } | null
-  flags: string[]
-  score: number
-  verdict: 'clean' | 'suspicious' | 'malicious'
-  scanned_at: string
-  duration: string
-  errors: string[]
-}
-
-export interface ScanConfig {
-  allow_private: boolean
-}
-
-export interface ScanPhase {
-  name: string
-  status: 'pending' | 'running' | 'done'
-}
-
-export interface ScanProgress {
-  phases: ScanPhase[]
-  // Findings recorded so far, sorted by severity — streamed as each check
-  // completes so the UI can show results before the scan finishes.
-  findings?: ScanFinding[]
-}
-
-export interface ScanJob {
-  id: number
-  target: string
-  host: string
-  status: 'queued' | 'running' | 'done' | 'error'
-  progress: ScanProgress
-  report?: ScanReport
-  stored_id?: number
-  error?: string
-  cached: boolean
-}
-
-export interface ScanSummary {
-  id: number
-  target: string
-  host: string
-  grade: string
-  score: number
-  created_at: string
-}
-
-// A scanned host with its latest result (GET /api/v1/scans/targets).
-export interface ScanTarget extends ScanSummary {
-  scans: number
-  previous_grade: string | null
-  previous_score: number | null
-  critical: number
-  high: number
-  medium: number
-}
 
 // Security frameworks in the Standards explorer (800-53, 800-171, SSDF, CPG,
 // and plain-language summaries of ISO 27001, PCI DSS, SOC 2, CIS).

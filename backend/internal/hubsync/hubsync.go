@@ -1,5 +1,5 @@
 // Package hubsync keeps an install's data in step with the hub at
-// pahredar.dev2ops.in, instead of syncing each upstream source itself. The
+// library.dev2ops.in, instead of syncing each upstream source itself. The
 // format is internal/bundle.
 //
 // One sync:
@@ -41,7 +41,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/klauspost/compress/zstd"
 
-	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/bundle"
+	"github.com/SHIVAM-SHARMA-766/library/backend/internal/bundle"
 )
 
 // Source is the sync source name hub syncs run under.

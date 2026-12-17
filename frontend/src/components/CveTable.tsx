@@ -88,7 +88,7 @@ function CweLinks({ ids, max = 2, plain }: { ids: string[]; max?: number; plain?
       {ids.slice(0, max).map((w) => plain ? (
         <span key={w} className="rounded bg-rose-500/10 px-1.5 py-px font-mono text-[11px] text-rose-300 ring-1 ring-rose-500/20">{w}</span>
       ) : (
-        <Link key={w} to={`/cwe/${w}`} onClick={(e) => e.stopPropagation()} title="Weakness (CWE) — open in the Library" className="rounded bg-rose-500/10 px-1.5 py-px font-mono text-[11px] text-rose-300 ring-1 ring-rose-500/20 hover:bg-rose-500/20">{w}</Link>
+        <Link key={w} to={`/cwe/${w}`} onClick={(e) => e.stopPropagation()} title="Weakness (CWE) — open in the knowledge base" className="rounded bg-rose-500/10 px-1.5 py-px font-mono text-[11px] text-rose-300 ring-1 ring-rose-500/20 hover:bg-rose-500/20">{w}</Link>
       ))}
       {ids.length > max && <span className="text-[11px] text-zinc-500">+{ids.length - max}</span>}
     </span>

@@ -116,8 +116,12 @@ type SyncRun struct {
 	Error      *string    `json:"error"`
 }
 
+// retiredSources are no longer synced; their old runs stay in the database but are
+// never shown.
+const retiredSources = `('oci')`
+
 func (s *Store) SyncStates(ctx context.Context) ([]SyncState, error) {
-	rows, err := s.pool.Query(ctx, `SELECT source, cursor, last_success_at FROM sync_state ORDER BY source`)
+	rows, err := s.pool.Query(ctx, `SELECT source, cursor, last_success_at FROM sync_state WHERE source NOT IN `+retiredSources+` ORDER BY source`)
 	if err != nil {
 		return nil, err
 	}
@@ -127,7 +131,7 @@ func (s *Store) SyncStates(ctx context.Context) ([]SyncState, error) {
 func (s *Store) RecentRuns(ctx context.Context, limit int) ([]SyncRun, error) {
 	rows, err := s.pool.Query(ctx, `
 		SELECT id, source, kind, status, started_at, finished_at, inserted, updated, deleted, error
-		FROM sync_run ORDER BY started_at DESC LIMIT $1`, limit)
+		FROM sync_run WHERE source NOT IN `+retiredSources+` ORDER BY started_at DESC LIMIT $1`, limit)
 	if err != nil {
 		return nil, err
 	}
@@ -138,7 +142,7 @@ func (s *Store) RecentRuns(ctx context.Context, limit int) ([]SyncRun, error) {
 func (s *Store) SourceRuns(ctx context.Context, n int) (map[string][]SyncRun, error) {
 	rows, err := s.pool.Query(ctx, `
 		SELECT id, source, kind, status, started_at, finished_at, inserted, updated, deleted, error FROM (
-			SELECT *, row_number() OVER (PARTITION BY source ORDER BY started_at DESC) AS rn FROM sync_run
+			SELECT *, row_number() OVER (PARTITION BY source ORDER BY started_at DESC) AS rn FROM sync_run WHERE source NOT IN `+retiredSources+`
 		) r WHERE rn <= $1 ORDER BY source, started_at DESC`, n)
 	if err != nil {
 		return nil, err

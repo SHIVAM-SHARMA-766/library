@@ -6,7 +6,7 @@ package news
 import (
 	"net/http"
 
-	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/platform"
+	"github.com/SHIVAM-SHARMA-766/library/backend/internal/platform"
 )
 
 // Service holds the news service over the shared platform.

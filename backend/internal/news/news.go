@@ -8,9 +8,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/db"
-	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/platform"
-	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/sources/feeds"
+	"github.com/SHIVAM-SHARMA-766/library/backend/internal/db"
+	"github.com/SHIVAM-SHARMA-766/library/backend/internal/platform"
+	"github.com/SHIVAM-SHARMA-766/library/backend/internal/sources/feeds"
 )
 
 // news lists feed articles for the news page. Parameters: kind (vendor,

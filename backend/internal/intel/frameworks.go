@@ -3,9 +3,8 @@ package intel
 import (
 	"net/http"
 
-	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/db"
-	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/platform"
-	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/sources/frameworks"
+	"github.com/SHIVAM-SHARMA-766/library/backend/internal/platform"
+	"github.com/SHIVAM-SHARMA-766/library/backend/internal/sources/frameworks"
 )
 
 // Security frameworks for the Standards explorer.
@@ -74,15 +73,5 @@ func (s *Service) frameworkControl(w http.ResponseWriter, r *http.Request) {
 		platform.WriteError(w, http.StatusNotFound, "control not found")
 		return
 	}
-	// Written guidance rides along when a ControlDetail hook is set.
-	out := struct {
-		*db.FrameworkControlDetail
-		Detail any `json:"detail,omitempty"`
-	}{FrameworkControlDetail: d}
-	if s.controlDetail != nil {
-		if det, ok := s.controlDetail(fw, d.Control.ID); ok {
-			out.Detail = det
-		}
-	}
-	platform.WriteJSON(w, http.StatusOK, out)
+	platform.WriteJSON(w, http.StatusOK, d)
 }

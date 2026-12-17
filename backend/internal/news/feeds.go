@@ -5,10 +5,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/cverecord"
-	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/db"
-	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/platform"
-	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/sources/feeds"
+	"github.com/SHIVAM-SHARMA-766/library/backend/internal/cverecord"
+	"github.com/SHIVAM-SHARMA-766/library/backend/internal/db"
+	"github.com/SHIVAM-SHARMA-766/library/backend/internal/platform"
+	"github.com/SHIVAM-SHARMA-766/library/backend/internal/sources/feeds"
 )
 
 // label fills in each article's feed name and kind from the feed list.

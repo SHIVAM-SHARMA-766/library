@@ -4,8 +4,8 @@ import (
 	"context"
 	"net/http"
 
-	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/db"
-	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/platform"
+	"github.com/SHIVAM-SHARMA-766/library/backend/internal/db"
+	"github.com/SHIVAM-SHARMA-766/library/backend/internal/platform"
 )
 
 // ATT&CK knowledge-base endpoints. Every one takes ?domain=enterprise|ics|mobile

@@ -22,6 +22,7 @@ interface AuthState {
   role: Role
   email: string
   isAuthenticated: boolean
+  isLocal: boolean // no accounts needed: the app runs on this machine
   isLoading: boolean
   can: (min: Role) => boolean
   loginOpen: boolean
@@ -50,6 +51,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     role,
     email: me.data?.name ?? '',
     isAuthenticated: role !== 'anonymous',
+    isLocal: me.data?.local ?? false,
     isLoading: me.isLoading,
     can: (min) => RANK[role] >= RANK[min],
     loginOpen,

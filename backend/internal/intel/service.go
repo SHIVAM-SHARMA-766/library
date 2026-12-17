@@ -8,10 +8,10 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/db"
-	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/platform"
-	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/sources/reports"
-	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/syncer"
+	"github.com/SHIVAM-SHARMA-766/library/backend/internal/db"
+	"github.com/SHIVAM-SHARMA-766/library/backend/internal/platform"
+	"github.com/SHIVAM-SHARMA-766/library/backend/internal/sources/reports"
+	"github.com/SHIVAM-SHARMA-766/library/backend/internal/syncer"
 )
 
 // Service holds the intelligence service's dependencies over the platform.
@@ -21,19 +21,6 @@ type Service struct {
 	sched   *syncer.Scheduler
 	reports *reports.Client
 	dash    *dashboardCache
-	// controlDetail, when set, adds written guidance to a framework control.
-	controlDetail ControlDetailFunc
-}
-
-// ControlDetailFunc returns written guidance for one framework control, if
-// there is any. The value is sent as the control's "detail" field.
-type ControlDetailFunc func(framework, id string) (any, bool)
-
-// WithControlDetail sets the hook that adds written guidance to framework
-// controls.
-func (s *Service) WithControlDetail(f ControlDetailFunc) *Service {
-	s.controlDetail = f
-	return s
 }
 
 // New builds the intelligence service.
